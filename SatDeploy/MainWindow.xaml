@@ -1,0 +1,126 @@
+﻿<Window x:Class="SatDeploy.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SatDeploy"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800" Closing="Window_Closing">
+    <Grid>
+        <TabControl SelectedIndex="0">
+            <TabItem Header="Deploy">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="60"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Button x:Name="Deploy" Content="Deploy" Margin="3" Padding="10" Click="Deploy_Click" />
+                    <local:LocationSelector Grid.Row="0" Grid.Column="1" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
+                    <Border Grid.Row="1" Grid.ColumnSpan="99" BorderBrush="Black" BorderThickness="1" Margin="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="Computers" FontSize="16" FontWeight="Bold"/>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="icComputerDisplays" ItemsSource="{Binding Configuration.Computers}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <local:ComputerDisplay x:Name="cd" Computer="{Binding}" DeleteClick="ComputerDisplay_DeleteClick" ApplicationList="{ Binding RelativeSource={
+                                                                                                            RelativeSource FindAncestor, 
+                                                                                                            AncestorType={x:Type Window}},
+                                                                                                          Path=DataContext.Configuration.Applications}" Height="32"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+            <!--<TabItem Header="Computers">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <local:LocationSelector Grid.Row="0" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
+                    <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="Computers" FontSize="16" FontWeight="Bold"/>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Configuration.Computers}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <local:ComputerDisplay Computer="{Binding}" DeleteClick="ComputerDisplay_DeleteClick" ApplicationList="{ Binding RelativeSource={
+                                                                                                            RelativeSource FindAncestor, 
+                                                                                                            AncestorType={x:Type Window}},
+                                                                                                          Path=DataContext.Configuration.Applications}" Height="32"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>-->
+            <TabItem Header="Applications">
+                <Grid Background="#FFE5E5E5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="32"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <local:LocationSelector Grid.Row="0" LabelText="Source path:" LabelWidth="85" TargetPath="{Binding Configuration.SourceCodeLocation, Mode=TwoWay}"/>
+                    <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="2*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition />
+                            </Grid.RowDefinitions>
+                            <Label Content="Applications" FontSize="16" FontWeight="Bold"/>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Configuration.Applications}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <local:ApplicationDisplay Application="{Binding}" Height="32" MouseUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <Button x:Name="BtnRefresh" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Top" Content="Refresh" Click="BtnRefresh_Click"/>
+    </Grid>
+</Window>
