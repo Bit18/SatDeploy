@@ -23,7 +23,7 @@ namespace SatDeploy.Data
         public int SourceAppId
         {
             get => Base.SourceAppId;
-            set { Base.SourceAppId = value; OnPropertyChanged(); }
+            private set { Base.SourceAppId = value; OnPropertyChanged(); }
         }
         private Appl? _sourceApp = null;
         public Appl? SourceApp
@@ -33,7 +33,8 @@ namespace SatDeploy.Data
                 _sourceApp = value;
                 if (value != null)
                 {
-                    SourceAppId = value.SetAsSource();
+                    value.SetAsSourceOf(this);
+                    SourceAppId = value.Id;
                 }
                 else
                 {

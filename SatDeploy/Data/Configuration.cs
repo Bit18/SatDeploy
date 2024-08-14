@@ -162,7 +162,7 @@ namespace SatDeploy.Data
                 }
                 foreach(Computer comp in Computers)
                 {
-                    if (comp.SourceAppId > -1 && Applications.Count(x => x.Id == comp.SourceAppId) == 0) { comp.SourceAppId = -1; }
+                    if (comp.SourceAppId > -1 && Applications.Count(x => x.Id == comp.SourceAppId) == 0) { comp.SourceApp = null; }
                     if (compDir.GetDirectories().Count(x => x.Name == comp.Id) == 0) 
                         comp.Exists = false;
                     else 

@@ -58,10 +58,9 @@ namespace SatDeploy.Data
             New = false;
         }
 
-        public int SetAsSource()
+        public void SetAsSourceOf(Computer comp)
         {
             New = false;
-            return Id;
         }
 
         private ObservableCollection<string> _librariesCollection { get; set; } = new();

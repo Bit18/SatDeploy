@@ -33,6 +33,9 @@
                             <DataTrigger Binding="{Binding Computer.SourceAppId}" Value="-1">
                                 <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding Computer.SourceApp.Exists}" Value="False">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </CheckBox.Style>
