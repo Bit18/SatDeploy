@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -31,6 +32,7 @@ namespace SatDeploy.Data
             get => Base.SourceCodeLocation;
             set { Base.SourceCodeLocation = value;
                 UpdateApplicationList();
+                UpdateLibrariesList();
                 OnPropertyChanged(); }
         }
         public string ComputersLocation
@@ -48,23 +50,32 @@ namespace SatDeploy.Data
         internal Configuration(D_Configuration_1 b)
         {
             Base = b;
-            Computers = new(_computersCollection);
-            Applications = new(_applicationCollection);
+            ObservableCollection<Computer> computers = new ObservableCollection<Computer>();
+            ObservableCollection<Appl> applications = new ObservableCollection<Appl>();
+            //ObservableCollection<Library> libraries = new ObservableCollection<Library>();
+
             _libs = new(new ObservableCollection<string>());
 
+            //foreach (var db in Base.Libraries)
+            //{
+            //    libraries.Add(new Library(db));
+            //}
+            //_libraries = new ProtectedCollection<Library, D_Library_1>(applications, Base.Applications);
+
             foreach (var db in Base.Applications)
-                _applicationCollection.Add(new Appl(db));
-            _applicationCollection.CollectionChanged += Application_CollectionChanged;
+            {
+                applications.Add(new Appl(db));
+            }
+            _applications = new ProtectedCollection<Appl, D_Appl_1>(applications, Base.Applications);
 
             foreach (var db in Base.Computers)
             {
                 Computer comp = new Computer(db);
                 Appl? app = Applications.FirstOrDefault(x => x.Id == comp.SourceAppId);
-                //foreach (var app in Base.Applications) if (app != null && app.)
                 comp.SourceApp = app;
-                _computersCollection.Add(comp);
+                computers.Add(comp);
             }
-            _computersCollection.CollectionChanged += Computers_CollectionChanged;
+            _computers = new ProtectedCollection<Computer, D_Computer_1>(computers, Base.Computers);
 
             Refresh();
         }
@@ -87,7 +98,7 @@ namespace SatDeploy.Data
                     if (Applications.Count(x => x.Name == d.Name) == 0)
                     {
                         int appId = Base.AppIdCounter++;
-                        addApplication(new Appl(new D_Appl_1(appId, d.Name, new()), true));
+                        _applications.Add(new Appl(new D_Appl_1(appId, d.Name, new()), true));
                     }
                 }
                 List<Appl> rem = new List<Appl>();
@@ -105,46 +116,16 @@ namespace SatDeploy.Data
                 }
                 foreach (Appl app in rem)
                 {
-                    removeApplication(app);
+                    _applications.Remove(app);
                 }
             }
         }
+        private ProtectedCollection<Appl, D_Appl_1> _applications;
+        public ReadOnlyObservableCollection<Appl> Applications { get => _applications.Items; }
 
-        public void addApplication(Appl app)
-        {
-            _applicationCollection.Add(app);
-        }
         public void removeApplication(Appl app)
         {
-            _applicationCollection.Remove(app);
-        }
-
-        private ObservableCollection<Appl> _applicationCollection { get; set; } = new();
-        public ReadOnlyObservableCollection<Appl> Applications { get; private set; }
-        public event NotifyCollectionChangedEventHandler? ApplicationCollectionChanged
-        {
-            add { ((INotifyCollectionChanged)Applications).CollectionChanged += value; }
-            remove { ((INotifyCollectionChanged)Applications).CollectionChanged -= value; }
-        }
-        private void Application_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    {
-                        if (e.NewItems is not null)
-                            foreach (Appl added in e.NewItems) Base.Applications.Add(added.Base);
-                        break;
-                    }
-                case NotifyCollectionChangedAction.Remove:
-                    {
-                        if (e.OldItems is not null)
-                            foreach (Appl removed in e.OldItems) Base.Applications.Remove(removed.Base);
-                        break;
-                    }
-            }
-
-            OnPropertyChanged(nameof(_applicationCollection));
+            _applications.Remove(app);
         }
         #endregion
 
@@ -157,7 +138,7 @@ namespace SatDeploy.Data
                 {
                     if (Computers.Count(x => x.Id == d.Name) == 0)
                     {
-                        addComputer(new Computer(new D_Computer_1(d.Name, -1)));
+                        _computers.Add(new Computer(new D_Computer_1(d.Name, -1)));
                     }
                 }
                 foreach(Computer comp in Computers)
@@ -170,42 +151,13 @@ namespace SatDeploy.Data
                 }
             }
         }
+        private ProtectedCollection<Computer, D_Computer_1> _computers;
 
-        public void addComputer(Computer comp)
-        {
-            _computersCollection.Add(comp);
-        }
+        public ReadOnlyObservableCollection<Computer> Computers { get => _computers.Items; }
+
         public void removeComputer(Computer comp)
         {
-            _computersCollection.Remove(comp);
-        }
-
-        private ObservableCollection<Computer> _computersCollection { get; set; } = new();
-        public ReadOnlyObservableCollection<Computer> Computers { get; private set; }
-        public event NotifyCollectionChangedEventHandler? ComputersCollectionChanged
-        {
-            add { ((INotifyCollectionChanged)Computers).CollectionChanged += value; }
-            remove { ((INotifyCollectionChanged)Computers).CollectionChanged -= value; }
-        }
-        private void Computers_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    {
-                        if (e.NewItems is not null)
-                            foreach (Computer added in e.NewItems) Base.Computers.Add(added.Base);
-                        break;
-                    }
-                case NotifyCollectionChangedAction.Remove:
-                    {
-                        if (e.OldItems is not null)
-                            foreach (Computer removed in e.OldItems) Base.Computers.Remove(removed.Base);
-                        break;
-                    }
-            }
-
-            OnPropertyChanged(nameof(_computersCollection));
+            _computers.Remove(comp);
         }
         #endregion
 
@@ -223,6 +175,7 @@ namespace SatDeploy.Data
                 }
             }
             _libs = new(libs);
+            OnPropertyChanged(nameof(Libraries));
 
             foreach (Appl app in Applications)
             {

@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data
 {
-    public class Computer : INotifyPropertyChanged
+    public class Computer : INotifyPropertyChanged, IData
     {
         public string Id
         {
@@ -51,7 +51,10 @@ namespace SatDeploy.Data
             set { _exists = value; OnPropertyChanged(); }
         }
 
+        IRaw IData.Base => Base;
         internal D_Computer_1 Base { get; private set; }
+
+
         public Computer() : this(new D_Computer_1()) { }
         internal Computer(D_Computer_1 b)
         {

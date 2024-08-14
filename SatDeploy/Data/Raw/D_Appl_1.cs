@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data.Raw
 {
-    class D_Appl_1
+    class D_Appl_1 : IRaw
     {
         public int Id { get; }
         public string Name { get; set; }

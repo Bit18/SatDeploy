@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data
 {
-    public class Appl : INotifyPropertyChanged
+    public class Appl : INotifyPropertyChanged, IData
     {
         public int Id { 
             get => Base.Id;
@@ -32,6 +32,7 @@ namespace SatDeploy.Data
 
         public bool New { get; set; }
 
+        IRaw IData.Base => Base;
         internal D_Appl_1 Base { get; private set; }
         public Appl() : this(new D_Appl_1()) { }
         public Appl(bool newApplication = false) : this(new D_Appl_1(), newApplication) { }
@@ -65,6 +66,8 @@ namespace SatDeploy.Data
 
         private ObservableCollection<string> _librariesCollection { get; set; } = new();
         public ReadOnlyObservableCollection<string> Libraries { get; private set; }
+
+
         public event NotifyCollectionChangedEventHandler? LibrariesCollectionChanged
         {
             add { ((INotifyCollectionChanged)Libraries).CollectionChanged += value; }
