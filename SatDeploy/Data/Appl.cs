@@ -20,7 +20,7 @@ namespace SatDeploy.Data
         public string Name
         {
             get => Base.Name;
-            set { Base.Name = value; OnPropertyChanged(); }
+            set { Base.Name = value; New = false; OnPropertyChanged(); }
         }
 
         private bool _exists;
@@ -30,9 +30,12 @@ namespace SatDeploy.Data
             set { _exists = value; OnPropertyChanged(); }
         }
 
+        public bool New { get; set; }
+
         internal D_Appl_1 Base { get; private set; }
         public Appl() : this(new D_Appl_1()) { }
-        internal Appl(D_Appl_1 b)
+        public Appl(bool newApplication = false) : this(new D_Appl_1(), newApplication) { }
+        internal Appl(D_Appl_1 b, bool newApplication = false)
         {
             Base = b;
             Libraries = new(_librariesCollection);
@@ -40,15 +43,19 @@ namespace SatDeploy.Data
             foreach (var db in Base.Libraries)
                 _librariesCollection.Add(db);
             _librariesCollection.CollectionChanged += Libraries_CollectionChanged;
+
+            New = newApplication;
         }
 
         public void addLibrary(string lib)
         {
             _librariesCollection.Add(lib);
+            New = false;
         }
         public void removeLibrary(string lib)
         {
             _librariesCollection.Remove(lib);
+            New = false;
         }
 
         private ObservableCollection<string> _librariesCollection { get; set; } = new();

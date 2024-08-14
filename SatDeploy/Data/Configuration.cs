@@ -83,15 +83,25 @@ namespace SatDeploy.Data
                     if (Applications.Count(x => x.Name == d.Name) == 0)
                     {
                         int appId = Base.AppIdCounter++;
-                        addApplication(new Appl(new D_Appl_1(appId, d.Name, new())));
+                        addApplication(new Appl(new D_Appl_1(appId, d.Name, new()), true));
                     }
                 }
+                List<Appl> rem = new List<Appl>();
                 foreach (Appl app in Applications)
                 {
-                    if (sourceDir.GetDirectories().Count(x => x.Name == app.Name) == 0)
+                    if (app.Exists == true && sourceDir.GetDirectories().Count(x => x.Name == app.Name) == 0)
+                    {
+                        if (app.New) rem.Add(app);
                         app.Exists = false;
-                    else
+                    }
+                    else if (app.Exists == false && sourceDir.GetDirectories().Count(x => x.Name == app.Name) > 0)
+                    {
                         app.Exists = true;
+                    }
+                }
+                foreach (Appl app in rem)
+                {
+                    removeApplication(app);
                 }
             }
         }
