@@ -38,7 +38,7 @@
                 </CheckBox.Style>
             </CheckBox>
             <Label Content="{Binding Computer.Id}" Grid.Column="1"/>
-            <ComboBox Grid.Column="2" Margin="2" SelectedValue="{Binding Computer.SourceAppId, Mode=TwoWay}" SelectedValuePath="Id" ItemsSource="{Binding ApplicationList}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="ComboBox_MouseRightButtonUp">
+            <ComboBox Grid.Column="2" Margin="2" SelectedValue="{Binding Computer.SourceApp, Mode=TwoWay}"  ItemsSource="{Binding ApplicationList}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="ComboBox_MouseRightButtonUp">
                 <ComboBox.Style>
                     <Style TargetType="ComboBox">
                         <Style.Triggers>

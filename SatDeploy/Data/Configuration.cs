@@ -58,7 +58,11 @@ namespace SatDeploy.Data
 
             foreach (var db in Base.Computers)
             {
-                _computersCollection.Add(new Computer(db));
+                Computer comp = new Computer(db);
+                Appl? app = Applications.FirstOrDefault(x => x.Id == comp.SourceAppId);
+                //foreach (var app in Base.Applications) if (app != null && app.)
+                comp.SourceApp = app;
+                _computersCollection.Add(comp);
             }
             _computersCollection.CollectionChanged += Computers_CollectionChanged;
 

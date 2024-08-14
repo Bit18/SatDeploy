@@ -76,7 +76,7 @@ namespace SatDeploy
         private void ComboBox_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
         {
             ComboBox? s = sender as ComboBox;
-            if (s is not null) s.SelectedValue = -1;
+            if (s is not null) s.SelectedValue = null;
         }
 
         private void BtnDelete_Click(object sender, RoutedEventArgs e)

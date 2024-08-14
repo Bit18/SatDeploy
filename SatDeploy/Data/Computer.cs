@@ -1,5 +1,6 @@
 ﻿using SatDeploy.Data.Raw;
 using System;
+using System.CodeDom;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -23,6 +24,23 @@ namespace SatDeploy.Data
         {
             get => Base.SourceAppId;
             set { Base.SourceAppId = value; OnPropertyChanged(); }
+        }
+        private Appl? _sourceApp = null;
+        public Appl? SourceApp
+        {
+            get => _sourceApp;
+            set { 
+                _sourceApp = value;
+                if (value != null)
+                {
+                    SourceAppId = value.SetAsSource();
+                }
+                else
+                {
+                    SourceAppId = -1;
+                }
+                OnPropertyChanged(); 
+            }
         }
 
         private bool _exists;

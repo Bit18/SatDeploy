@@ -58,6 +58,12 @@ namespace SatDeploy.Data
             New = false;
         }
 
+        public int SetAsSource()
+        {
+            New = false;
+            return Id;
+        }
+
         private ObservableCollection<string> _librariesCollection { get; set; } = new();
         public ReadOnlyObservableCollection<string> Libraries { get; private set; }
         public event NotifyCollectionChangedEventHandler? LibrariesCollectionChanged
