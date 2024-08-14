@@ -13,28 +13,28 @@ using System.Xml.Linq;
 
 namespace SatDeploy.Data
 {
-    internal class ProtectedCollection<TOne, TTwo> where TOne : IData where TTwo : IRaw
+    internal class ProtectedCollection<TData, TRaw> where TData : IData where TRaw : IRaw
     {
-        private List<TTwo> _baseList;
-        public ReadOnlyObservableCollection<TOne> Items { get; private set; }
+        private List<TRaw> _baseList;
+        public ReadOnlyObservableCollection<TData> Items { get; private set; }
 
-        public ProtectedCollection(ObservableCollection<TOne> initCollection, List<TTwo> baseList) {
+        public ProtectedCollection(ObservableCollection<TData> initCollection, List<TRaw> baseList) {
             _baseList = baseList;
             _itemCollection = initCollection;
             Items = new(_itemCollection);
             _itemCollection.CollectionChanged += Items_CollectionChanged;
         }
 
-        public void Add(TOne item)
+        public void Add(TData item)
         {
             _itemCollection.Add(item);
         }
-        public void Remove(TOne item)
+        public void Remove(TData item)
         {
             _itemCollection.Remove(item);
         }
 
-        private ObservableCollection<TOne> _itemCollection { get; set; } = new();
+        private ObservableCollection<TData> _itemCollection { get; set; } = new();
         public event NotifyCollectionChangedEventHandler? ItemsCollectionChanged
         {
             add { ((INotifyCollectionChanged)Items).CollectionChanged += value; }
@@ -47,13 +47,13 @@ namespace SatDeploy.Data
                 case NotifyCollectionChangedAction.Add:
                     {
                         if (e.NewItems is not null)
-                            foreach (TOne added in e.NewItems) _baseList.Add((TTwo)(added.Base));
+                            foreach (TData added in e.NewItems) _baseList.Add((TRaw)(added.Base));
                         break;
                     }
                 case NotifyCollectionChangedAction.Remove:
                     {
                         if (e.OldItems is not null)
-                            foreach (TOne removed in e.OldItems) _baseList.Remove((TTwo)(removed.Base));
+                            foreach (TData removed in e.OldItems) _baseList.Remove((TRaw)(removed.Base));
                         break;
                     }
             }
