@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data
 {
-    public class Appl : INotifyPropertyChanged, IData
+    public class Appl : IData
     {
         public int Id { 
             get => Base.Id;
@@ -39,23 +39,39 @@ namespace SatDeploy.Data
         internal Appl(D_Appl_1 b, bool newApplication = false)
         {
             Base = b;
-            Libraries = new(_librariesCollection);
+            //Libraries = new(_librariesCollection);
+            ObservableCollection<Library> libraries = new ObservableCollection<Library>();
 
-            foreach (var db in Base.Libraries)
-                _librariesCollection.Add(db);
-            _librariesCollection.CollectionChanged += Libraries_CollectionChanged;
+            //_libs = new(new ObservableCollection<string>());
+
+            //foreach (var db in Base.Libraries)
+            //{
+            //    libraries.Add(new Library(db));
+            //}
+            _libraries = new ProtectedCollection<Library>(libraries, Libraries_CollectionChanged);
+
+
+            //foreach (var db in Base.LibraryIds)
+            //    _librariesCollection.Add(db);
+            //_librariesCollection.CollectionChanged += Libraries_CollectionChanged;
 
             New = newApplication;
         }
 
-        public void addLibrary(string lib)
+        //public void Finalize()
+        //{
+        //    _libraries.
+        //}
+
+        public void addLibrary(Library lib)
         {
-            _librariesCollection.Add(lib);
+            _libraries.Add(lib);
+            lib.UsedBy(this);
             New = false;
         }
-        public void removeLibrary(string lib)
+        public void removeLibrary(Library lib)
         {
-            _librariesCollection.Remove(lib);
+            _libraries.Remove(lib);
             New = false;
         }
 
@@ -64,15 +80,11 @@ namespace SatDeploy.Data
             New = false;
         }
 
-        private ObservableCollection<string> _librariesCollection { get; set; } = new();
-        public ReadOnlyObservableCollection<string> Libraries { get; private set; }
+        //private ObservableCollection<string> _librariesCollection { get; set; } = new();
+        //public ReadOnlyObservableCollection<string> Libraries { get; private set; }
+        private ProtectedCollection<Library> _libraries;
+        public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
 
-
-        public event NotifyCollectionChangedEventHandler? LibrariesCollectionChanged
-        {
-            add { ((INotifyCollectionChanged)Libraries).CollectionChanged += value; }
-            remove { ((INotifyCollectionChanged)Libraries).CollectionChanged -= value; }
-        }
         private void Libraries_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             switch (e.Action)
@@ -80,18 +92,18 @@ namespace SatDeploy.Data
                 case NotifyCollectionChangedAction.Add:
                     {
                         if (e.NewItems is not null)
-                            foreach (string added in e.NewItems) Base.Libraries.Add(added);
+                            foreach (Library added in e.NewItems) if(!Base.LibraryIds.Contains(added.Id)) Base.LibraryIds.Add(added.Id);
                         break;
                     }
                 case NotifyCollectionChangedAction.Remove:
                     {
                         if (e.OldItems is not null)
-                            foreach (string removed in e.OldItems) Base.Libraries.Remove(removed);
+                            foreach (Library removed in e.OldItems) if (Base.LibraryIds.Contains(removed.Id)) Base.LibraryIds.Remove(removed.Id);
                         break;
                     }
             }
 
-            OnPropertyChanged(nameof(_librariesCollection));
+            //OnPropertyChanged(nameof(_librariesCollection));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

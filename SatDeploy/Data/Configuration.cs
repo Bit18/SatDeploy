@@ -27,6 +27,15 @@ namespace SatDeploy.Data
                 OnPropertyChanged();
             }
         }
+        private int LibraryIdCounter
+        {
+            get => Base.LibraryIdCounter;
+            set
+            {
+                Base.LibraryIdCounter = value;
+                OnPropertyChanged();
+            }
+        }
         public string SourceCodeLocation
         {
             get => Base.SourceCodeLocation;
@@ -52,19 +61,25 @@ namespace SatDeploy.Data
             Base = b;
             ObservableCollection<Computer> computers = new ObservableCollection<Computer>();
             ObservableCollection<Appl> applications = new ObservableCollection<Appl>();
-            //ObservableCollection<Library> libraries = new ObservableCollection<Library>();
+            ObservableCollection<Library> libraries = new ObservableCollection<Library>();
 
-            _libs = new(new ObservableCollection<string>());
+            //_libs = new(new ObservableCollection<string>());
 
-            //foreach (var db in Base.Libraries)
-            //{
-            //    libraries.Add(new Library(db));
-            //}
-            //_libraries = new ProtectedCollection<Library, D_Library_1>(applications, Base.Applications);
+            foreach (var db in Base.Libraries)
+            {
+                libraries.Add(new Library(db));
+            }
+            _libraries = new ProtectedCollection<Library, D_Library_1>(libraries, Base.Libraries);
 
             foreach (var db in Base.Applications)
             {
-                applications.Add(new Appl(db));
+                Appl appl = new Appl(db);
+                foreach(int lib in db.LibraryIds)
+                {
+                    Library l = libraries.FirstOrDefault(x => x.Id == lib);
+                    if (l != null) appl.addLibrary(l);
+                }
+                applications.Add(appl);
             }
             _applications = new ProtectedCollection<Appl, D_Appl_1>(applications, Base.Applications);
 
@@ -90,9 +105,9 @@ namespace SatDeploy.Data
         #region Applications
         private void UpdateApplicationList()
         {
-            if (Directory.Exists(SourceCodeLocation))
+            if (Directory.Exists(SourceCodeLocation + "\\Applications"))
             {
-                DirectoryInfo sourceDir = new DirectoryInfo(SourceCodeLocation+"\\Applications");
+                DirectoryInfo sourceDir = new DirectoryInfo(SourceCodeLocation + "\\Applications");
                 foreach (DirectoryInfo d in sourceDir.GetDirectories())
                 {
                     if (Applications.Count(x => x.Name == d.Name) == 0)
@@ -118,6 +133,9 @@ namespace SatDeploy.Data
                 {
                     _applications.Remove(app);
                 }
+            }
+            else { 
+                //throw new Exception(SourceCodeLocation + "\\Applications directory not found!"); 
             }
         }
         private ProtectedCollection<Appl, D_Appl_1> _applications;
@@ -150,6 +168,9 @@ namespace SatDeploy.Data
                         comp.Exists = true;
                 }
             }
+            else { 
+                //throw new Exception(ComputersLocation + " directory not found!");
+            }
         }
         private ProtectedCollection<Computer, D_Computer_1> _computers;
 
@@ -165,33 +186,64 @@ namespace SatDeploy.Data
 
         private void UpdateLibrariesList()
         {
-            ObservableCollection<string> libs = new ObservableCollection<string>();
-            if (Directory.Exists(SourceCodeLocation))
+            if (Directory.Exists(SourceCodeLocation + "\\Libraries"))
             {
                 DirectoryInfo sourceDir = new DirectoryInfo(SourceCodeLocation + "\\Libraries");
                 foreach (DirectoryInfo d in sourceDir.GetDirectories())
                 {
-                    libs.Add(d.Name);
+                    if (Libraries.Count(x => x.Name == d.Name) == 0)
+                    {
+                        int libId = Base.LibraryIdCounter++;
+                        _libraries.Add(new Library(new D_Library_1(libId, d.Name), true));
+                    }
+                }
+                List<Library> rem = new List<Library>();
+                foreach (Library lib in Libraries)
+                {
+                    if (lib.Exists == true && sourceDir.GetDirectories().Count(x => x.Name == lib.Name) == 0)
+                    {
+                        if (lib.New) rem.Add(lib);
+                        lib.Exists = false;
+                    }
+                    else if (lib.Exists == false && sourceDir.GetDirectories().Count(x => x.Name == lib.Name) > 0)
+                    {
+                        lib.Exists = true;
+                    }
+                }
+                foreach (Library lib in rem)
+                {
+                    _libraries.Remove(lib);
                 }
             }
-            _libs = new(libs);
-            OnPropertyChanged(nameof(Libraries));
-
-            foreach (Appl app in Applications)
-            {
-                List<string> rem = new();
-
-                foreach (string lib in app.Libraries)
-                    if (Libraries.Count(x => x == lib) == 0) { rem.Add(lib); }
-
-                foreach (string lib in rem)
-                    app.removeLibrary(lib);
+            else { 
+                //throw new Exception(SourceCodeLocation + "\\Libraries directory not found!"); 
             }
+
+
+            //foreach (Appl app in Applications)
+            //{
+            //    List<string> rem = new();
+
+            //    foreach (string lib in app.Libraries)
+            //        if (Libraries.Count(x => x.Name == lib) == 0) { rem.Add(lib); }
+
+            //    foreach (string lib in rem)
+            //        app.removeLibrary(lib);
+            //}
         }
 
-        private ReadOnlyObservableCollection<string> _libs;
-        public ReadOnlyObservableCollection<string> Libraries { get => _libs; }
+        private ProtectedCollection<Library, D_Library_1> _libraries;
 
+        public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
+
+        public void removeLibrary(Library lib)
+        {
+            _libraries.Remove(lib);
+            foreach (Appl app in Applications)
+            {
+                app.removeLibrary(lib);
+            }
+        }
         #endregion
 
         public void Save(string fileName)

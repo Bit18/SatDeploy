@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:SatDeploy"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="Black" Padding="1" Margin="1">
+    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="34"/>
@@ -16,7 +16,17 @@
             <ListBox x:Name="lbLibraries" Grid.Row="1" ItemsSource="{Binding LibrariesList}" Visibility="Hidden" ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <CheckBox Name="checkBox" Content="{Binding}" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked"/>
+                        <CheckBox Name="checkBox" Content="{Binding Path=Name}" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked">
+                            <CheckBox.Style>
+                                <Style TargetType="CheckBox">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=Exists}" Value="False">
+                                            <Setter Property="Foreground" Value="Salmon"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </CheckBox.Style>
+                        </CheckBox>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

@@ -11,14 +11,14 @@ namespace SatDeploy.Data.Raw
     {
         public int Id { get; }
         public string Name { get; set; }
-        public List<string> Libraries { get; set; }
+        public List<int> LibraryIds { get; set; }
 
         [JsonConstructor]
-        public D_Appl_1(int id, string name, List<string> libraries)
+        public D_Appl_1(int id, string name, List<int> libraryIds)
         {
             Id = id;
             Name = name;
-            Libraries = libraries;
+            LibraryIds = libraryIds;
         }
         internal D_Appl_1() : this(0, "", new()) { }
     }

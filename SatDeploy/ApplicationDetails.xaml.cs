@@ -26,16 +26,17 @@ namespace SatDeploy
 
         public static readonly DependencyProperty LibrariesListProperty =
         DependencyProperty.Register(
-        "LibrariesList", typeof(ReadOnlyObservableCollection<string>),
+        "LibrariesList", typeof(ReadOnlyObservableCollection<Library>),
         typeof(ApplicationDetails)
         );
-        public ReadOnlyObservableCollection<string> LibrariesList
+        public ReadOnlyObservableCollection<Library> LibrariesList
         {
-            get { return (ReadOnlyObservableCollection<string>)GetValue(LibrariesListProperty); }
+            get { return (ReadOnlyObservableCollection<Library>)GetValue(LibrariesListProperty); }
             set
             {
                 SetValue(LibrariesListProperty, value);
-            }        }
+            }        
+        }
 
 
         public static readonly DependencyProperty ApplicationItemProperty =
@@ -74,7 +75,7 @@ namespace SatDeploy
                     ContentPresenter contentPresenter = uc.FindVisualChild<ContentPresenter>(a);
                     CheckBox cb = (CheckBox)contentPresenter.ContentTemplate.FindName("checkBox", contentPresenter);
 
-                    if (app.Libraries.Count(x => x == item as string) == 0)
+                    if (app.Libraries.Count(x => x == item) == 0)
                         cb.IsChecked = false;
                     else
                         cb.IsChecked = true;
@@ -110,7 +111,7 @@ namespace SatDeploy
             var c = sender as CheckBox;
             if (c != null && _loadingApp == false)
             {
-                var con = c.Content as string;
+                var con = c.DataContext as Library;
                 if (con != null) Application.addLibrary(con);
             }
         }
@@ -120,7 +121,7 @@ namespace SatDeploy
             var c = sender as CheckBox;
             if (c != null && _loadingApp == false)
             {
-                var con = c.Content as string;
+                var con = c.DataContext as Library;
                 if (con != null) Application.removeLibrary(con);
             }
         }

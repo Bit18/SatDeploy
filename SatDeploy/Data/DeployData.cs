@@ -26,7 +26,7 @@ namespace SatDeploy.Data
             }
         }
 
-        private static DispatcherTimer t;
+        private DispatcherTimer t;
 
         public DeployData() {
             Configuration = Configuration.Load(_configFile);
@@ -35,7 +35,6 @@ namespace SatDeploy.Data
             t.Tick += new EventHandler(OnTimedEvent);
             t.Interval = TimeSpan.FromMilliseconds(3000);
             t.Start();
-
         }
 
         public void Deploy(List<Computer> deployList)
@@ -66,10 +65,13 @@ namespace SatDeploy.Data
 
                         var sourceLoc = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Applications\\" + app.Name);
 
-                        foreach (string lib in app.Libraries)
+                        foreach (Library lib in app.Libraries)
                         {
-                            var libDir = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Libraries\\" + lib);
-                            CopyDirectory(libDir.FullName, compDir.FullName + "\\" + lib, true);
+                            if (lib.Exists)
+                            {
+                                var libDir = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Libraries\\" + lib.Name);
+                                CopyDirectory(libDir.FullName, compDir.FullName + "\\" + lib, true);
+                            }
                         }
 
                         foreach (DirectoryInfo dir in sourceLoc.GetDirectories())

@@ -60,6 +60,12 @@ namespace SatDeploy
             if (c != null)
                 _data.Configuration.removeApplication(c.Application);
         }
+        private void LibraryDisplay_DeleteClick(object sender, RoutedEventArgs e)
+        {
+            var c = (sender as LibraryDisplay);
+            if (c != null)
+                _data.Configuration.removeLibrary(c.Library);
+        }
 
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {

@@ -26,7 +26,7 @@
                                 <RowDefinition Height="35"/>
                                 <RowDefinition />
                             </Grid.RowDefinitions>
-                            <Label Content="Computers" FontSize="16" FontWeight="Bold"/>
+                            <TextBlock Text="Computers" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="icComputerDisplays" ItemsSource="{Binding Configuration.Computers}">
                                     <ItemsControl.ItemsPanel>
@@ -90,34 +90,63 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <local:LocationSelector Grid.Row="0" LabelText="Source path:" LabelWidth="85" TargetPath="{Binding Configuration.SourceCodeLocation, Mode=TwoWay}"/>
-                    <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="1">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
-                                <ColumnDefinition Width="2*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="35"/>
-                                <RowDefinition />
-                            </Grid.RowDefinitions>
-                            <Label Content="Applications" FontSize="16" FontWeight="Bold"/>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Configuration.Applications}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <local:ApplicationDisplay Application="{Binding}" Height="32" MouseUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                            <local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>
-                        </Grid>
-                    </Border>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="35"/>
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Applications" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Configuration.Applications}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <local:ApplicationDisplay Application="{Binding}" Height="32" MouseUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="1" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="35"/>
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Libraries" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Configuration.Libraries}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <local:LibraryDisplay Library="{Binding}" Height="32" DeleteClick="LibraryDisplay_DeleteClick"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
                 </Grid>
             </TabItem>
         </TabControl>

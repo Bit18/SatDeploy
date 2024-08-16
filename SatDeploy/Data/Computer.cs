@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data
 {
-    public class Computer : INotifyPropertyChanged, IData
+    public class Computer : IData
     {
         public string Id
         {
