@@ -11,7 +11,7 @@ using System.Xml.Linq;
 
 namespace SatDeploy.Data
 {
-    class DeployData : INotifyPropertyChanged
+    public sealed class DeployData : INotifyPropertyChanged
     {
         private string _configFile = "config.json";
         public Configuration Configuration { get; }
@@ -28,7 +28,10 @@ namespace SatDeploy.Data
 
         private DispatcherTimer t;
 
-        public DeployData() {
+        private static readonly Lazy<DeployData> lazy =
+            new Lazy<DeployData>(() => new DeployData());
+        public static DeployData Instance { get { return lazy.Value; } }
+        private DeployData() {
             Configuration = Configuration.Load(_configFile);
 
             t = new DispatcherTimer(DispatcherPriority.SystemIdle); 

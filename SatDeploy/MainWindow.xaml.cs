@@ -23,7 +23,7 @@ namespace SatDeploy
         {
             InitializeComponent();
 
-            _data = new DeployData();
+            _data = DeployData.Instance;
 
             this.DataContext = _data;
         }

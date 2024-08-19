@@ -10,6 +10,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
@@ -37,6 +38,34 @@ namespace SatDeploy
             }
         }
 
+        private static readonly DependencyProperty EditModeProperty =
+        DependencyProperty.Register(
+        "EditMode", typeof(bool),
+        typeof(ApplicationDisplay), new PropertyMetadata(false)
+        );
+        public bool EditMode
+        {
+            get { return (bool)GetValue(EditModeProperty); }
+            set
+            {
+                SetValue(EditModeProperty, value);
+            }
+        }
+
+        private static readonly DependencyProperty EditedNameProperty =
+        DependencyProperty.Register(
+        "EditedName", typeof(string),
+        typeof(ApplicationDisplay)
+        );
+        public string EditedName
+        {
+            get { return (string)GetValue(EditedNameProperty); }
+            set
+            {
+                SetValue(EditedNameProperty, value);
+            }
+        }
+
         public ApplicationDisplay()
         {
             InitializeComponent();
@@ -50,6 +79,37 @@ namespace SatDeploy
             {
                 DeleteClick(this, new RoutedEventArgs());
             }
+        }
+        private void Label_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            this.EditedName = Application.Name;
+            this.EditMode = true;
+            this.tbName.Focus();
+            this.tbName.CaretIndex = this.tbName.Text.Length;
+        }
+
+        private void TextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            TextBox s = sender as TextBox;
+            if (s != null)
+            {
+                if (e.Key == Key.Enter)
+                {
+                    this.Application.Name = s.Text;
+                    this.EditMode = false;
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Escape)
+                {
+                    this.EditMode = false;
+                    e.Handled = true;
+                }
+            }
+        }
+
+        private void tbName_LostFocus(object sender, RoutedEventArgs e)
+        {
+            this.EditMode = false;
         }
     }
 }

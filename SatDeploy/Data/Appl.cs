@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -20,7 +21,16 @@ namespace SatDeploy.Data
         public string Name
         {
             get => Base.Name;
-            set { Base.Name = value; New = false; OnPropertyChanged(); }
+            set
+            {
+                if (Exists)
+                {
+                    DeployData c = DeployData.Instance;
+                    Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name, c.Configuration.SourceCodeLocation + "\\Applications\\" + value);
+                }
+                Base.Name = value;
+                New = false; 
+                OnPropertyChanged(); }
         }
 
         private bool _exists;

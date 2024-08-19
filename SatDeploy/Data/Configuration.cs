@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace SatDeploy.Data
 {
-    class Configuration : INotifyPropertyChanged
+    public class Configuration : INotifyPropertyChanged
     {
         private int AppIdCounter
         {

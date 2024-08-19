@@ -17,23 +17,55 @@
             </Style>
         </Border.Style>
         <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="26"/>
-            </Grid.ColumnDefinitions>
-            <Label Content="{Binding Application.Name}" Grid.Column="0"/>
-            <Button x:Name="BtnDelete" Grid.Column="1" Margin="2" Padding="3" Click="BtnDelete_Click">
-                <Button.Style>
-                    <Style TargetType="Button">
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Application.Exists}" Value="True">
+                            <DataTrigger Binding="{Binding EditMode}" Value="True">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding EditMode}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="26"/>
+                </Grid.ColumnDefinitions>
+                <Label Content="{Binding Application.Name}" Grid.Column="0" MouseRightButtonUp="Label_MouseRightButtonUp"/>
+                <Button x:Name="BtnDelete" Grid.Column="1" Margin="2" Padding="3" Click="BtnDelete_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Application.Exists}" Value="True">
+                                    <Setter Property="Visibility" Value="Hidden"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <Image Source="Resources/bin.png"/>
+                </Button>
+            </Grid>
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EditMode}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding EditMode}" Value="False">
                                 <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
-                </Button.Style>
-                <Image Source="Resources/bin.png"/>
-            </Button>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="tbName" Text="{Binding EditedName, Mode=TwoWay}" Grid.Column="0" Padding="2" TextAlignment="Left" VerticalContentAlignment="Center" KeyDown="TextBox_KeyDown" LostFocus="tbName_LostFocus"/>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>
