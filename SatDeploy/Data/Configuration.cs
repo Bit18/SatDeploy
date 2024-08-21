@@ -156,7 +156,7 @@ namespace SatDeploy.Data
                 {
                     if (Computers.Count(x => x.Id == d.Name) == 0)
                     {
-                        _computers.Add(new Computer(new D_Computer_1(d.Name, -1)));
+                        _computers.Add(new Computer(new D_Computer_1(d.Name, "", -1)));
                     }
                 }
                 foreach(Computer comp in Computers)

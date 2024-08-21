@@ -10,14 +10,16 @@ namespace SatDeploy.Data.Raw
     class D_Computer_1 : IRaw
     {        
         public string Id { get; set; }
+        public string Description { get; set; }
         public int SourceAppId { get; set; }
 
         [JsonConstructor]
-        public D_Computer_1(string id, int sourceAppId)
+        public D_Computer_1(string id, string description, int sourceAppId)
         {
             Id = id;
+            Description = description;
             SourceAppId = sourceAppId;
         }
-        internal D_Computer_1() : this("", -1) { }
+        internal D_Computer_1() : this("", "", -1) { }
     }
 }
