@@ -13,12 +13,14 @@
 	- b. Deploy button now determines what is deployed based on selected computers
 - **(In Dev)** 3 Deployment app maintains a builds folder
 	- a. Deployment no longer builds directly to computers but builds to this builds folder.
-	- b. Deployment maintains a datafile per application and library (containing build date/time, version number, etc.)
-		make this a lua file (with lua code, self contained class with variables for version, date/time, etc.) so if neccesary in future it can be loaded by computers.
-	- c. File comparison determines wether a library or application needs to be built. (no changes, no build, no new version)
-	- d. File changes of updated applications and libraries are logged for each build. (which files were changed, and which applications and libraries were built)
-	- e. Deployment, after building all new versions, deploys the selected applications and libraries (with their datafiles)
-- 4 Additional nice to haves
+	- b. Deployment maintains a load.lua per application and library 
+		run dofile for each file and (library for applications)
+- 4 Building of apps/libs happens based on file comparison.
+	- a. add a {name}_version variable to load.lua with version information. (for Apps and Libs)
+	- a. File comparison determines wether a library or application needs to be built. (no changes, no build, no new version)
+	- b. File changes of updated applications and libraries are logged for each build. (which files were changed, and which applications and libraries were built)
+	- c. Deployment, after building all new versions, deploys the selected applications and libraries (with their datafiles)
+- Additional nice to haves
 	- a. Autogenerate code to load libraries.
 		so you can just add a library in the config and the library can immediately be used in the application.
 		no longer need to set the libraries in config and then manually load them in the code.
