@@ -15,11 +15,9 @@
 	- a. Deployment no longer builds directly to computers but builds to this builds folder.
 	- b. Deployment maintains a load.lua per application and library 
 		run dofile for each file and (library for applications)
-- 4 Building of apps/libs happens based on file comparison.
-	- a. add a {name}_version variable to load.lua with version information. (for Apps and Libs)
-	- a. File comparison determines wether a library or application needs to be built. (no changes, no build, no new version)
-	- b. File changes of updated applications and libraries are logged for each build. (which files were changed, and which applications and libraries were built)
-	- c. Deployment, after building all new versions, deploys the selected applications and libraries (with their datafiles)
+- 4 Add versioning system.
+	- a. add a [name]_version variable to load.lua with version information. (for Apps and Libs)
+	- [furter definition of version system needed]
 - Additional nice to haves
 	- a. Autogenerate code to load libraries.
 		so you can just add a library in the config and the library can immediately be used in the application.
