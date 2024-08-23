@@ -11,7 +11,7 @@
 - **(Done)** 2. Deployment can be done per computer or for several computers.
 	- a. Allow selection of multiple computers to deploy
 	- b. Deploy button now determines what is deployed based on selected computers
-- **(In Dev)** 3 Deployment app maintains a builds folder
+- **(Done)** 3 Deployment app maintains a builds folder
 	- a. Deployment no longer builds directly to computers but builds to this builds folder.
 	- b. Deployment maintains a load.lua per application and library 
 		run dofile for each file and (library for applications)

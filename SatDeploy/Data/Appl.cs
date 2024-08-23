@@ -9,6 +9,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace SatDeploy.Data
 {
@@ -25,12 +26,26 @@ namespace SatDeploy.Data
             {
                 if (Exists)
                 {
-                    DeployData c = DeployData.Instance;
-                    Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name, c.Configuration.SourceCodeLocation + "\\Applications\\" + value);
+                    try
+                    {
+                        DeployData c = DeployData.Instance;
+                        Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name, c.Configuration.SourceCodeLocation + "\\Applications\\" + value);
+                        Directory.Move(c.Configuration.BuildLocation + "\\Applications\\" + Base.Name, c.Configuration.BuildLocation + "\\Applications\\" + value);
+                    }
+                    catch (IOException e) {
+                        MessageBox.Show(e.Message);
+                        DeployData c = DeployData.Instance;
+                        try { Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + value, c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name); }
+                        catch { }
+                        try { Directory.Move(c.Configuration.BuildLocation + "\\Applications\\" + value, c.Configuration.BuildLocation + "\\Applications\\" + Base.Name); }
+                        catch { }
+                        return;
+                    }
                 }
                 Base.Name = value;
                 New = false; 
-                OnPropertyChanged(); }
+                OnPropertyChanged(); 
+            }
         }
 
         private bool _exists;

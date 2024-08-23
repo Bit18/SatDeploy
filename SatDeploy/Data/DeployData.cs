@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using System.Xml.Linq;
+using SatDeploy.Build;
 
 namespace SatDeploy.Data
 {
@@ -51,14 +52,8 @@ namespace SatDeploy.Data
                     var compLoc = Configuration.ComputersLocation + "\\" + c.Id;
                     var compDir = new DirectoryInfo(compLoc);
 
-                    foreach (FileInfo file in compDir.GetFiles())
-                    {
-                        file.Delete();
-                    }
-                    foreach (DirectoryInfo dir in compDir.GetDirectories())
-                    {
-                        dir.Delete(true);
-                    }
+                    foreach (FileInfo file in compDir.GetFiles()) file.Delete();
+                    foreach (DirectoryInfo dir in compDir.GetDirectories()) dir.Delete(true);
 
                     Appl? app = Configuration.Applications.FirstOrDefault(x => x.Id == c.SourceAppId);
 
@@ -73,13 +68,13 @@ namespace SatDeploy.Data
                             if (lib.Exists)
                             {
                                 var libDir = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Libraries\\" + lib.Name);
-                                CopyDirectory(libDir.FullName, compDir.FullName + "\\" + lib, true);
+                                Builder.CopyDirectory(libDir.FullName, compDir.FullName + "\\" + lib.Name, true);
                             }
                         }
 
                         foreach (DirectoryInfo dir in sourceLoc.GetDirectories())
                         {
-                            CopyDirectory(dir.FullName, compLoc + "\\" + dir.Name, true);
+                            Builder.CopyDirectory(dir.FullName, compLoc + "\\" + dir.Name, true);
                         }
                         foreach (FileInfo f in sourceLoc.GetFiles())
                         {
@@ -92,30 +87,30 @@ namespace SatDeploy.Data
                 }
             }
         }
-        private void CopyDirectory(string sourceDir, string destinationDir, bool recursive)
-        {
-            var dir = new DirectoryInfo(sourceDir);
+        //private void CopyDirectory(string sourceDir, string destinationDir, bool recursive)
+        //{
+        //    var dir = new DirectoryInfo(sourceDir);
 
-            if (!dir.Exists)
-                throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
+        //    if (!dir.Exists)
+        //        throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
 
-            DirectoryInfo[] dirs = dir.GetDirectories();
-            Directory.CreateDirectory(destinationDir);
+        //    DirectoryInfo[] dirs = dir.GetDirectories();
+        //    Directory.CreateDirectory(destinationDir);
 
-            foreach (FileInfo file in dir.GetFiles())
-            {
-                string targetFilePath = Path.Combine(destinationDir, file.Name);
-                file.CopyTo(targetFilePath);
-            }
-            if (recursive)
-            {
-                foreach (DirectoryInfo subDir in dirs)
-                {
-                    string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
-                    CopyDirectory(subDir.FullName, newDestinationDir, true);
-                }
-            }
-        }
+        //    foreach (FileInfo file in dir.GetFiles())
+        //    {
+        //        string targetFilePath = Path.Combine(destinationDir, file.Name);
+        //        file.CopyTo(targetFilePath);
+        //    }
+        //    if (recursive)
+        //    {
+        //        foreach (DirectoryInfo subDir in dirs)
+        //        {
+        //            string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
+        //            CopyDirectory(subDir.FullName, newDestinationDir, true);
+        //        }
+        //    }
+        //}
 
         public void Save()
         {

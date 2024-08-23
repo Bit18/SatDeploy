@@ -1,4 +1,5 @@
 ﻿using SatDeploy.Data;
+using SatDeploy.Build;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -78,6 +79,10 @@ namespace SatDeploy
             }
 
             _data.Deploy(deployList);
+        }
+        private void Build_Click(object sender, RoutedEventArgs e)
+        {
+            Builder.Build(_data.Configuration);
         }
     }
 }

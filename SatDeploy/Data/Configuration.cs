@@ -36,6 +36,15 @@ namespace SatDeploy.Data
                 OnPropertyChanged();
             }
         }
+        public string BuildLocation
+        {
+            get => Base.BuildLocation;
+            set
+            {
+                Base.BuildLocation = value;
+                OnPropertyChanged();
+            }
+        }
         public string SourceCodeLocation
         {
             get => Base.SourceCodeLocation;
