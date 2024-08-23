@@ -41,9 +41,10 @@ namespace SatDeploy.Data
             t.Start();
         }
 
-        public void Deploy(List<Computer> deployList)
+        public void BuildAndDeploy(List<Computer> deployList)
         {
             Configuration.Refresh();
+            Builder.Build(Configuration);
 
             foreach (Computer c in deployList)
             {
@@ -59,58 +60,15 @@ namespace SatDeploy.Data
 
                     if (app != null && app.Exists)
                     {
+                        var buildDir = new DirectoryInfo(Configuration.BuildLocation + "\\Applications\\" + app.Name + "\\latest");
+
+                        Builder.CopyDirectory(buildDir, compDir, true);
+
                         compDir.CreateSubdirectory("!_" + app.Name);
-
-                        var sourceLoc = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Applications\\" + app.Name);
-
-                        foreach (Library lib in app.Libraries)
-                        {
-                            if (lib.Exists)
-                            {
-                                var libDir = new DirectoryInfo(Configuration.SourceCodeLocation + "\\Libraries\\" + lib.Name);
-                                Builder.CopyDirectory(libDir.FullName, compDir.FullName + "\\" + lib.Name, true);
-                            }
-                        }
-
-                        foreach (DirectoryInfo dir in sourceLoc.GetDirectories())
-                        {
-                            Builder.CopyDirectory(dir.FullName, compLoc + "\\" + dir.Name, true);
-                        }
-                        foreach (FileInfo f in sourceLoc.GetFiles())
-                        {
-                            if (f.Extension == ".lua")
-                            {
-                                f.CopyTo(Path.Combine(compDir.FullName, f.Name));
-                            }
-                        }
                     }
                 }
             }
         }
-        //private void CopyDirectory(string sourceDir, string destinationDir, bool recursive)
-        //{
-        //    var dir = new DirectoryInfo(sourceDir);
-
-        //    if (!dir.Exists)
-        //        throw new DirectoryNotFoundException($"Source directory not found: {dir.FullName}");
-
-        //    DirectoryInfo[] dirs = dir.GetDirectories();
-        //    Directory.CreateDirectory(destinationDir);
-
-        //    foreach (FileInfo file in dir.GetFiles())
-        //    {
-        //        string targetFilePath = Path.Combine(destinationDir, file.Name);
-        //        file.CopyTo(targetFilePath);
-        //    }
-        //    if (recursive)
-        //    {
-        //        foreach (DirectoryInfo subDir in dirs)
-        //        {
-        //            string newDestinationDir = Path.Combine(destinationDir, subDir.Name);
-        //            CopyDirectory(subDir.FullName, newDestinationDir, true);
-        //        }
-        //    }
-        //}
 
         public void Save()
         {

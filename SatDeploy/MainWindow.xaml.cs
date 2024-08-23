@@ -78,7 +78,7 @@ namespace SatDeploy
                 if (compD.Deploy) deployList.Add(comp);
             }
 
-            _data.Deploy(deployList);
+            _data.BuildAndDeploy(deployList);
         }
         private void Build_Click(object sender, RoutedEventArgs e)
         {
