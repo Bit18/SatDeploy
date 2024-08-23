@@ -1,4 +1,5 @@
 ﻿using SatDeploy.Data;
+using SatDeploy.Build;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,7 +24,7 @@ namespace SatDeploy
         {
             InitializeComponent();
 
-            _data = new DeployData();
+            _data = DeployData.Instance;
 
             this.DataContext = _data;
         }
@@ -60,6 +61,12 @@ namespace SatDeploy
             if (c != null)
                 _data.Configuration.removeApplication(c.Application);
         }
+        private void LibraryDisplay_DeleteClick(object sender, RoutedEventArgs e)
+        {
+            var c = (sender as LibraryDisplay);
+            if (c != null)
+                _data.Configuration.removeLibrary(c.Library);
+        }
 
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {
@@ -72,6 +79,10 @@ namespace SatDeploy
             }
 
             _data.Deploy(deployList);
+        }
+        private void Build_Click(object sender, RoutedEventArgs e)
+        {
+            Builder.Build(_data.Configuration);
         }
     }
 }

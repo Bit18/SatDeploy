@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:SatDeploy"
              mc:Ignorable="d" 
              d:DesignHeight="40" d:DesignWidth="800">
-    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="Black" Padding="1" Margin="1">
+    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1">
         <Border.Style>
             <Style TargetType="Border">
                 <Style.Triggers>
@@ -21,6 +21,7 @@
                 <ColumnDefinition Width="20"/>
                 <ColumnDefinition Width="240"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="25"/>
             </Grid.ColumnDefinitions>
             <CheckBox x:Name="cbDeploy" Grid.Column="0" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Deploy}">
@@ -30,12 +31,19 @@
                             <DataTrigger Binding="{Binding Computer.Exists}" Value="False">
                                 <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding Computer.SourceAppId}" Value="-1">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Computer.SourceApp.Exists}" Value="False">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </CheckBox.Style>
             </CheckBox>
             <Label Content="{Binding Computer.Id}" Grid.Column="1"/>
-            <ComboBox Grid.Column="2" Margin="2" SelectedValue="{Binding Computer.SourceAppId, Mode=TwoWay}" SelectedValuePath="Id" ItemsSource="{Binding ApplicationList}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="ComboBox_MouseRightButtonUp">
+            <TextBox Grid.Column="2" Margin="2" VerticalContentAlignment="Center" Text="{Binding Computer.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <ComboBox Grid.Column="3" Margin="2" SelectedValue="{Binding Computer.SourceApp, Mode=TwoWay}"  ItemsSource="{Binding ApplicationList}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="ComboBox_MouseRightButtonUp">
                 <ComboBox.Style>
                     <Style TargetType="ComboBox">
                         <Style.Triggers>
@@ -46,7 +54,7 @@
                     </Style>
                 </ComboBox.Style>
             </ComboBox>
-            <Button x:Name="BtnDelete" Grid.Column="3" Margin="2" Padding="3" Click="BtnDelete_Click">
+            <Button x:Name="BtnDelete" Grid.Column="4" Margin="2" Padding="3" Click="BtnDelete_Click">
                 <Button.Style>
                     <Style TargetType="Button">
                         <Style.Triggers>

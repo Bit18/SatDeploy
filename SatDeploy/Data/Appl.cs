@@ -4,14 +4,16 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace SatDeploy.Data
 {
-    public class Appl : INotifyPropertyChanged
+    public class Appl : IData
     {
         public int Id { 
             get => Base.Id;
@@ -20,7 +22,30 @@ namespace SatDeploy.Data
         public string Name
         {
             get => Base.Name;
-            set { Base.Name = value; OnPropertyChanged(); }
+            set
+            {
+                if (Exists)
+                {
+                    try
+                    {
+                        DeployData c = DeployData.Instance;
+                        Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name, c.Configuration.SourceCodeLocation + "\\Applications\\" + value);
+                        Directory.Move(c.Configuration.BuildLocation + "\\Applications\\" + Base.Name, c.Configuration.BuildLocation + "\\Applications\\" + value);
+                    }
+                    catch (IOException e) {
+                        MessageBox.Show(e.Message);
+                        DeployData c = DeployData.Instance;
+                        try { Directory.Move(c.Configuration.SourceCodeLocation + "\\Applications\\" + value, c.Configuration.SourceCodeLocation + "\\Applications\\" + Base.Name); }
+                        catch { }
+                        try { Directory.Move(c.Configuration.BuildLocation + "\\Applications\\" + value, c.Configuration.BuildLocation + "\\Applications\\" + Base.Name); }
+                        catch { }
+                        return;
+                    }
+                }
+                Base.Name = value;
+                New = false; 
+                OnPropertyChanged(); 
+            }
         }
 
         private bool _exists;
@@ -30,34 +55,61 @@ namespace SatDeploy.Data
             set { _exists = value; OnPropertyChanged(); }
         }
 
+        public bool New { get; set; }
+
+        IRaw IData.Base => Base;
         internal D_Appl_1 Base { get; private set; }
         public Appl() : this(new D_Appl_1()) { }
-        internal Appl(D_Appl_1 b)
+        public Appl(bool newApplication = false) : this(new D_Appl_1(), newApplication) { }
+        internal Appl(D_Appl_1 b, bool newApplication = false)
         {
             Base = b;
-            Libraries = new(_librariesCollection);
+            //Libraries = new(_librariesCollection);
+            ObservableCollection<Library> libraries = new ObservableCollection<Library>();
 
-            foreach (var db in Base.Libraries)
-                _librariesCollection.Add(db);
-            _librariesCollection.CollectionChanged += Libraries_CollectionChanged;
+            //_libs = new(new ObservableCollection<string>());
+
+            //foreach (var db in Base.Libraries)
+            //{
+            //    libraries.Add(new Library(db));
+            //}
+            _libraries = new ProtectedCollection<Library>(libraries, Libraries_CollectionChanged);
+
+
+            //foreach (var db in Base.LibraryIds)
+            //    _librariesCollection.Add(db);
+            //_librariesCollection.CollectionChanged += Libraries_CollectionChanged;
+
+            New = newApplication;
         }
 
-        public void addLibrary(string lib)
+        //public void Finalize()
+        //{
+        //    _libraries.
+        //}
+
+        public void addLibrary(Library lib)
         {
-            _librariesCollection.Add(lib);
+            _libraries.Add(lib);
+            lib.UsedBy(this);
+            New = false;
         }
-        public void removeLibrary(string lib)
+        public void removeLibrary(Library lib)
         {
-            _librariesCollection.Remove(lib);
+            _libraries.Remove(lib);
+            New = false;
         }
 
-        private ObservableCollection<string> _librariesCollection { get; set; } = new();
-        public ReadOnlyObservableCollection<string> Libraries { get; private set; }
-        public event NotifyCollectionChangedEventHandler? LibrariesCollectionChanged
+        public void SetAsSourceOf(Computer comp)
         {
-            add { ((INotifyCollectionChanged)Libraries).CollectionChanged += value; }
-            remove { ((INotifyCollectionChanged)Libraries).CollectionChanged -= value; }
+            New = false;
         }
+
+        //private ObservableCollection<string> _librariesCollection { get; set; } = new();
+        //public ReadOnlyObservableCollection<string> Libraries { get; private set; }
+        private ProtectedCollection<Library> _libraries;
+        public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
+
         private void Libraries_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             switch (e.Action)
@@ -65,18 +117,18 @@ namespace SatDeploy.Data
                 case NotifyCollectionChangedAction.Add:
                     {
                         if (e.NewItems is not null)
-                            foreach (string added in e.NewItems) Base.Libraries.Add(added);
+                            foreach (Library added in e.NewItems) if(!Base.LibraryIds.Contains(added.Id)) Base.LibraryIds.Add(added.Id);
                         break;
                     }
                 case NotifyCollectionChangedAction.Remove:
                     {
                         if (e.OldItems is not null)
-                            foreach (string removed in e.OldItems) Base.Libraries.Remove(removed);
+                            foreach (Library removed in e.OldItems) if (Base.LibraryIds.Contains(removed.Id)) Base.LibraryIds.Remove(removed.Id);
                         break;
                     }
             }
 
-            OnPropertyChanged(nameof(_librariesCollection));
+            //OnPropertyChanged(nameof(_librariesCollection));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
