@@ -16,10 +16,13 @@
 	- b. Deployment maintains a load.lua per application and library 
 		    - run dofile for each file and (library for applications)
 -  **(In dev)** 4 Add versioning system.
-	- A info variable is added to the load.lua file
-		- info contains: name (string), itteration (number), dateTime (datetime)
-	- Build now only builds an App or Library when changes are made
-		- itteration is incremented each build
-	- info can be viewed per application or library
-	- after a new build the built apps and libraries are highlighted in the Build tab
-	- info can also be viewed for a computer (displays current info of installed app + libraries)
+	- a. A info variable is added to the load.lua file
+			- info contains: name (string), iteration (number), dateTime (datetime)
+	- b. Build now only builds an App or Library when changes are made
+			- itteration is incremented each build
+	- c. info can be viewed per application or library
+	- d. after a new build the built apps and libraries are highlighted in the Build tab
+	- e. info can also be viewed for a computer (displays current info of installed app + libraries)
+	- f. Iteration number is displayed next to Compputer, Application and Library
+			- when computer not yet deployed set this to text "undeployed" and color red
+			- when computer app switched set this to "[deployed appname]" and color red
