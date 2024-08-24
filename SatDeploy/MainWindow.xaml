@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SatDeploy"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800" Closing="Window_Closing">
+        Title="SatDeploy" Height="450" Width="800" Closing="Window_Closing">
     <Grid>
         <TabControl SelectedIndex="0">
             <TabItem Header="Deploy">
@@ -18,7 +18,7 @@
                         <RowDefinition Height="32"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Button x:Name="Deploy" Content="Deploy" Margin="3" Padding="0" Click="Deploy_Click" />
+                    <Button x:Name="Deploy" Content="Build &amp; Deploy" Margin="3" Padding="0" Click="Deploy_Click" />
                     <local:LocationSelector Grid.Row="0" Grid.Column="1" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
                     <Border Grid.Row="1" Grid.ColumnSpan="99" BorderBrush="Black" BorderThickness="1" Margin="1">
                         <Grid>
@@ -83,7 +83,7 @@
                     </Border>
                 </Grid>
             </TabItem>-->
-            <TabItem Header="Applications">
+            <TabItem Header="Build">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="100"/>
