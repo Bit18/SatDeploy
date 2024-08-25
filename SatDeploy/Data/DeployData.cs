@@ -60,11 +60,13 @@ namespace SatDeploy.Data
 
                     if (app != null && app.Exists)
                     {
-                        var buildDir = new DirectoryInfo(Configuration.BuildLocation + "\\Applications\\" + app.Name + "\\latest");
+                        var buildDir = new DirectoryInfo(Configuration.BuildLocation + "\\Applications\\" + app.Name);
 
                         Builder.CopyDirectory(buildDir, compDir, true);
 
                         compDir.CreateSubdirectory("!_" + app.Name);
+
+                        c.InfoContents = app.InfoContents;
                     }
                 }
             }

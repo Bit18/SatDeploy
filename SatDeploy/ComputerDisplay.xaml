@@ -24,7 +24,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="25"/>
             </Grid.ColumnDefinitions>
-            <CheckBox x:Name="cbDeploy" Grid.Column="0" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Deploy}">
+            <CheckBox x:Name="cbDeploy" Grid.Column="0" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Computer.Selected, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Style.Triggers>

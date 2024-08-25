@@ -70,15 +70,16 @@ namespace SatDeploy
 
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {
-            List<Computer> deployList = new List<Computer>();
-            foreach (Computer comp in _data.Configuration.Computers) {
-                ContentPresenter contentPresenter = (ContentPresenter)(icComputerDisplays.ItemContainerGenerator.ContainerFromItem(comp));
-                ComputerDisplay compD = (ComputerDisplay)contentPresenter.ContentTemplate.FindName("cd", contentPresenter);
+            Cursor c = this.Cursor;
+            this.Cursor = Cursors.Wait;
+            this.IsEnabled = false;
 
-                if (compD.Deploy) deployList.Add(comp);
-            }
+            List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
 
             _data.BuildAndDeploy(deployList);
+
+            this.IsEnabled = true;
+            this.Cursor = c;
         }
         private void Build_Click(object sender, RoutedEventArgs e)
         {

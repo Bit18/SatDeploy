@@ -24,20 +24,6 @@ namespace SatDeploy
     {
         public event RoutedEventHandler DeleteClick;
 
-        public static readonly DependencyProperty DeployProperty =
-        DependencyProperty.Register(
-        "Deploy", typeof(bool),
-        typeof(ComputerDisplay)
-        );
-        public bool Deploy
-        {
-            get { return (bool)GetValue(DeployProperty); }
-            set
-            {
-                SetValue(DeployProperty, value);
-            }
-        }
-
         public static readonly DependencyProperty ComputerProperty =
         DependencyProperty.Register(
         "Computer", typeof(Computer),

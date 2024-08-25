@@ -54,6 +54,21 @@ namespace SatDeploy.Data
             get => _exists;
             set { _exists = value; OnPropertyChanged(); }
         }
+        public int Iteration
+        {
+            get => Base.Iteration;
+            set { Base.Iteration = value; OnPropertyChanged(); }
+        }
+        public DateTime BuildDateTime
+        {
+            get => Base.BuildDateTime;
+            set { Base.BuildDateTime = value; OnPropertyChanged(); }
+        }
+        public string InfoContents
+        {
+            get => Base.InfoContents;
+            set { Base.InfoContents = value; OnPropertyChanged(); }
+        }
 
         public bool New { get; set; }
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Printing.IndexedProperties;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -18,6 +19,9 @@ namespace SatDeploy.Build
             DirectoryInfo librariesTarget = new DirectoryInfo(config.BuildLocation + "\\Libraries");
             DirectoryInfo applicationsTarget = new DirectoryInfo(config.BuildLocation + "\\Applications");
 
+            List<string> buildFileIgnore = new List<string>() { "load.lua" };
+
+            List<Library> builtLibs = new List<Library>();
 
             foreach (Library library in config.Libraries)
             {
@@ -25,23 +29,39 @@ namespace SatDeploy.Build
                 {
                     librariesTarget.CreateSubdirectory(library.Name);
                 }
+
                 DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
                 DirectoryInfo? libSourceDir = librariesSource.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+
+                //foreach (FileInfo file in libTargetDir.GetFiles())
+                //{
+                //    File.ReadAllBytes(file.FullName);
+                //}
+                //foreach (DirectoryInfo dir in libTargetDir.GetDirectories())
+                //{
+
+                //}
+
+
                 if (libTargetDir != null && libSourceDir != null)
                 {
-                    if (libTargetDir.GetDirectories().Count(x => x.Name == "latest") == 0)
-                    {
-                        libTargetDir.CreateSubdirectory("latest");
+                    bool changed = ChangesDetected(libSourceDir, libTargetDir, buildFileIgnore, new List<string>() { });
+                    if (changed) { 
+                        foreach (FileInfo file in libTargetDir.GetFiles()) file.Delete();
+                        foreach (DirectoryInfo dir in libTargetDir.GetDirectories()) dir.Delete(true);
+
+                        CopyDirectory(libSourceDir, libTargetDir, true);
+                        library.BuildDateTime = DateTime.Now;
+                        StringBuilder sb = new StringBuilder();
+                        string info = BuildVersionInfoLua(library.Name, ++library.Iteration, library.BuildDateTime, true);
+                        library.InfoContents = info;
+                        sb.AppendLine(info);
+                        sb.AppendLine(BuildLoadLua(libTargetDir, libTargetDir.Name));
+
+                        File.WriteAllText(libTargetDir + "\\load.lua", sb.ToString());
+
+                        builtLibs.Add(library);
                     }
-                    DirectoryInfo? libTargetLatestDir = new DirectoryInfo(libTargetDir.FullName + "\\latest");
-
-                    foreach (FileInfo file in libTargetLatestDir.GetFiles()) file.Delete();
-                    foreach (DirectoryInfo dir in libTargetLatestDir.GetDirectories()) dir.Delete(true);
-
-                    CopyDirectory(libSourceDir, libTargetLatestDir, true);
-                    string luaContents = BuildLoadLua(libTargetLatestDir, libTargetDir.Name);
-
-                    File.WriteAllText(libTargetLatestDir + "\\load.lua", luaContents);
                 }
             }
 
@@ -54,35 +74,93 @@ namespace SatDeploy.Build
                 DirectoryInfo? appTargetDir = applicationsTarget.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
                 DirectoryInfo? appSourceDir = applicationsSource.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
 
+
                 if (appTargetDir != null && appSourceDir != null)
                 {
-                    if (appTargetDir.GetDirectories().Count(x => x.Name == "latest") == 0)
+                    List<string> libNames = new List<string>();
+                    foreach (Library l in app.Libraries) libNames.Add(l.Name);
+
+                    List<Library> unchangedLibs = app.Libraries.Except(builtLibs).ToList();
+                    bool changedLibs = unchangedLibs.Count() != app.Libraries.Count();
+                    bool changed = ChangesDetected(appSourceDir, appTargetDir, buildFileIgnore, libNames);
+                    if (changed || changedLibs)
                     {
-                        appTargetDir.CreateSubdirectory("latest");
-                    }
-                    DirectoryInfo? appTargetLatestDir = new DirectoryInfo(appTargetDir.FullName + "\\latest");
+                        foreach (FileInfo file in appTargetDir.GetFiles()) file.Delete();
+                        foreach (DirectoryInfo dir in appTargetDir.GetDirectories()) dir.Delete(true);
 
-                    foreach (FileInfo file in appTargetLatestDir.GetFiles()) file.Delete();
-                    foreach (DirectoryInfo dir in appTargetLatestDir.GetDirectories()) dir.Delete(true);
+                        CopyDirectory(appSourceDir, appTargetDir, true);
+                        app.BuildDateTime = DateTime.Now;
+                        StringBuilder sb = new StringBuilder();
+                        string info = BuildVersionInfoLua(app.Name, ++app.Iteration, app.BuildDateTime, false, app.Libraries);
+                        app.InfoContents = info;
+                        sb.AppendLine(info);
+                        sb.AppendLine(BuildLoadLibLua(app.Libraries));
+                        sb.AppendLine(BuildLoadLua(appTargetDir));
 
-                    CopyDirectory(appSourceDir, appTargetLatestDir, true);
-                    StringBuilder sb = new StringBuilder();
-                    sb.AppendLine(BuildLoadLibLua(app.Libraries));
-                    sb.AppendLine(BuildLoadLua(appTargetLatestDir));
 
+                        File.WriteAllText(appTargetDir + "\\load.lua", sb.ToString());
 
-                    File.WriteAllText(appTargetLatestDir + "\\load.lua", sb.ToString());
+                        foreach (Library library in app.Libraries)
+                        {
+                            DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                            //DirectoryInfo? libTargetLatestDir = new DirectoryInfo(libTargetDir.FullName);
+                            DirectoryInfo createdDir = appTargetDir.CreateSubdirectory(library.Name);
 
-                    foreach(Library library in app.Libraries)
-                    {
-                        DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
-                        DirectoryInfo? libTargetLatestDir = new DirectoryInfo(libTargetDir.FullName + "\\latest");
-                        DirectoryInfo createdDir = appTargetLatestDir.CreateSubdirectory(library.Name);
-
-                        CopyDirectory(libTargetLatestDir, createdDir, true);
+                            CopyDirectory(libTargetDir, createdDir, true);
+                        }
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Check if any changes are detected from source to build target.
+        /// ignoreFiles and ignoreFolders only ignores files and folder on the base level. not recursive.
+        /// Ignores the files and folders on both source and target
+        /// </summary>
+        /// <param name="source"></param>
+        /// <param name="target"></param>
+        /// <param name="ignoreFiles"></param>
+        /// <param name="ignoreFolders"></param>
+        /// <returns></returns>
+        private static bool ChangesDetected(DirectoryInfo source, DirectoryInfo target, List<string> ignoreFiles, List<string> ignoreFolders)
+        {
+            List<DirectoryInfo> sourceDirs = source.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
+            List<FileInfo> sourceFiles = source.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+            List<DirectoryInfo> targetDirs = target.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
+            List<FileInfo> targetFiles = target.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+
+            if (sourceFiles.Except(targetFiles, new FileNameComparer()).ToList().Count > 0) { 
+                return true; 
+            }
+            if (targetFiles.Except(sourceFiles, new FileNameComparer()).ToList().Count > 0) { 
+                return true; 
+            }
+            foreach (FileInfo sFile in sourceFiles)
+            {
+                FileInfo tFile = targetFiles.First(x => x.Name == sFile.Name);
+                byte[] s = File.ReadAllBytes(sFile.FullName);
+                byte[] t = File.ReadAllBytes(tFile.FullName);
+
+                if(s.SequenceEqual(t) == false) { 
+                    return true; 
+                }
+            }
+            if (sourceDirs.Except(targetDirs, new DirectoryNameComparer()).ToList().Count > 0) { 
+                return true; 
+            }
+            if (targetDirs.Except(sourceDirs, new DirectoryNameComparer()).ToList().Count > 0) { 
+                return true; 
+            }
+            foreach(DirectoryInfo sDir in sourceDirs)
+            {
+                DirectoryInfo tDir = targetDirs.First(x => x.Name == sDir.Name);
+                if (ChangesDetected(sDir, tDir, new List<string>(), new List<string>()) == true) { 
+                    return true; 
+                }
+            }
+
+            return false;
         }
 
         private static String BuildLoadLibLua(ReadOnlyObservableCollection<Library> libs)
@@ -116,18 +194,47 @@ namespace SatDeploy.Build
             }
             else
             {
-                content.AppendLine("print('Library loaded: " + libName + "')");
+                content.AppendLine("print('Library loaded: ' .. version_" + libName + ".toString())");
             }
 
             return content.ToString();
         }
-        //private static List<String> DirectoryDoFileList(DirectoryInfo dir)
-        //{
-        //    foreach (FileInfo f in dir.GetFiles())
-        //    {
+        private static string BuildVersionInfoLua(string name, int iterationNr, DateTime dateTime, bool lib, ReadOnlyObservableCollection<Library> libs = null)
+        {
+            StringBuilder content = new StringBuilder();
 
-        //    }
-        //}
+            string n = "version";
+            if (lib) n += "_" + name;
+            content.Append(n);
+            content.AppendLine(" = {");
+
+            content.AppendLine("    name = '" + name + "',");
+            content.AppendLine("    iteration = " + iterationNr + ",");
+            if (lib) content.AppendLine("    dateTime = '" + dateTime.ToString() + "'");
+            if (!lib)
+            {
+                content.AppendLine("    dateTime = '" + dateTime.ToString() + "',");
+                content.AppendLine("    libraries = {");
+                foreach (Library l in libs)
+                {
+                    content.AppendLine("        '" + l.Name + " v" + l.Iteration + " (" + l.BuildDateTime.ToString("yyyy/MM/dd HH:mm") + ")',");
+                }
+                if (libs.Count > 0) content.Remove(content.Length - 3, 1);
+                content.AppendLine("    }");
+            }
+            content.AppendLine("}");
+            content.AppendLine("function " + n + ".toString ()");
+            content.AppendLine("    return " + n + ".name .. ' | v' .. " + n + ".iteration .. ' | ' .. " + n + ".dateTime");
+            content.AppendLine("end");
+            if (!lib)
+            {
+                content.AppendLine("function " + n + ".librariesToString ()");
+                content.AppendLine("    return table.concat(" + n + ".libraries,' | ')");
+                content.AppendLine("end");
+            }
+
+            return content.ToString();
+        }
 
         public static void CopyDirectory(DirectoryInfo source, DirectoryInfo target, bool recursive)
         {
@@ -154,5 +261,80 @@ namespace SatDeploy.Build
         public static void CopyDirectory(string sourceDir, DirectoryInfo destination, bool recursive) => CopyDirectory(new DirectoryInfo(sourceDir), destination, recursive);
         public static void CopyDirectory(DirectoryInfo source, string destinationDir, bool recursive) => CopyDirectory(source, new DirectoryInfo(destinationDir), recursive);
         public static void CopyDirectory(string sourceDir, string destinationDir, bool recursive) => CopyDirectory(new DirectoryInfo(sourceDir), new DirectoryInfo(destinationDir), recursive);
+    }
+    public class FileNameComparer : IEqualityComparer<FileInfo>
+    {
+        public int GetHashCode(FileInfo co)
+        {
+            if (co == null)
+            {
+                return 0;
+            }
+            return co.Name.GetHashCode();
+        }
+
+        public bool Equals(FileInfo x1, FileInfo x2)
+        {
+            if (object.ReferenceEquals(x1, x2))
+            {
+                return true;
+            }
+            if (object.ReferenceEquals(x1, null) ||
+                object.ReferenceEquals(x2, null))
+            {
+                return false;
+            }
+            return x1.Name == x2.Name;
+        }
+    }
+    public class DirectoryNameComparer : IEqualityComparer<DirectoryInfo>
+    {
+        public int GetHashCode(DirectoryInfo co)
+        {
+            if (co == null)
+            {
+                return 0;
+            }
+            return co.Name.GetHashCode();
+        }
+
+        public bool Equals(DirectoryInfo x1, DirectoryInfo x2)
+        {
+            if (object.ReferenceEquals(x1, x2))
+            {
+                return true;
+            }
+            if (object.ReferenceEquals(x1, null) ||
+                object.ReferenceEquals(x2, null))
+            {
+                return false;
+            }
+            return x1.Name == x2.Name;
+        }
+    }
+    public class LibraryIdComparer : IEqualityComparer<Library>
+    {
+        public int GetHashCode(Library co)
+        {
+            if (co == null)
+            {
+                return 0;
+            }
+            return co.Id.GetHashCode();
+        }
+
+        public bool Equals(Library x1, Library x2)
+        {
+            if (object.ReferenceEquals(x1, x2))
+            {
+                return true;
+            }
+            if (object.ReferenceEquals(x1, null) ||
+                object.ReferenceEquals(x2, null))
+            {
+                return false;
+            }
+            return x1.Id == x2.Id;
+        }
     }
 }

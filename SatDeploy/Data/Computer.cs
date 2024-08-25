@@ -34,10 +34,13 @@ namespace SatDeploy.Data
         public Appl? SourceApp
         {
             get => _sourceApp;
-            set { 
+            set {
+                if (_sourceApp == value) return;
+                if (SourceApp != null) SourceApp.PropertyChanged -= SourceApp_PropertyChanged;
                 _sourceApp = value;
                 if (value != null)
                 {
+                    value.PropertyChanged += SourceApp_PropertyChanged;
                     value.SetAsSourceOf(this);
                     SourceAppId = value.Id;
                 }
@@ -45,15 +48,42 @@ namespace SatDeploy.Data
                 {
                     SourceAppId = -1;
                 }
+                if (this.Selected) { this.Selected = false; }
                 OnPropertyChanged(); 
             }
+        }
+
+        private void SourceApp_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(Appl.Exists)) return;
+            Appl? s = sender as Appl;
+            if (s != null && s.Exists == false && this.Selected) { this.Selected = false; }
         }
 
         private bool _exists;
         public bool Exists
         {
             get => _exists;
-            set { _exists = value; OnPropertyChanged(); }
+            set { _exists = value;
+                if (!_exists && this.Selected) { this.Selected = false; }
+                OnPropertyChanged(); }
+        }
+
+        public bool Selected
+        {
+            get => Base.Selected;
+            set { Base.Selected = value; OnPropertyChanged(); }
+        }
+
+        public int Iteration
+        {
+            get => Base.Iteration;
+            set { Base.Iteration = value; OnPropertyChanged(); }
+        }
+        public string InfoContents
+        {
+            get => Base.InfoContents;
+            set { Base.InfoContents = value; OnPropertyChanged(); }
         }
 
         IRaw IData.Base => Base;

@@ -105,7 +105,7 @@
                     <Grid Grid.Row="1" Grid.ColumnSpan="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*"/>
-                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="3*"/>
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
                             <Grid>
@@ -137,6 +137,10 @@
                         </Border>
                         <Border Grid.Column="1" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
                             <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35"/>
                                     <RowDefinition />
