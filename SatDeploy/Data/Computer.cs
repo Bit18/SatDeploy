@@ -43,12 +43,13 @@ namespace SatDeploy.Data
                     value.PropertyChanged += SourceApp_PropertyChanged;
                     value.SetAsSourceOf(this);
                     SourceAppId = value.Id;
+                    if (!value.Exists && this.Selected) this.Selected = false;
                 }
                 else
                 {
                     SourceAppId = -1;
                 }
-                if (this.Selected) { this.Selected = false; }
+                //if (this.Selected) { this.Selected = false; }
                 OnPropertyChanged(); 
             }
         }
@@ -75,15 +76,20 @@ namespace SatDeploy.Data
             set { Base.Selected = value; OnPropertyChanged(); }
         }
 
-        public int Iteration
+        public string DeployedAppName
         {
-            get => Base.Iteration;
-            set { Base.Iteration = value; OnPropertyChanged(); }
+            get => Base.DeployedAppName;
+            set { Base.DeployedAppName = value; OnPropertyChanged(); }
         }
-        public string InfoContents
+        public int DeployedAppIteration
         {
-            get => Base.InfoContents;
-            set { Base.InfoContents = value; OnPropertyChanged(); }
+            get => Base.DeployedAppIteration;
+            set { Base.DeployedAppIteration = value; OnPropertyChanged(); }
+        }
+        public string DeployedAppInfo
+        {
+            get => Base.DeployedAppInfo;
+            set { Base.DeployedAppInfo = value; OnPropertyChanged(); }
         }
 
         IRaw IData.Base => Base;

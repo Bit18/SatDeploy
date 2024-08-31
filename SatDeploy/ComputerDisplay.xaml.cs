@@ -24,6 +24,34 @@ namespace SatDeploy
     {
         public event RoutedEventHandler DeleteClick;
 
+
+        public static readonly DependencyProperty InputRowHeightProperty =
+        DependencyProperty.Register(
+        "InputRowHeight", typeof(int),
+        typeof(ComputerDisplay)
+        );
+        public int InputRowHeight
+        {
+            get { return (int)GetValue(InputRowHeightProperty); }
+            set
+            {
+                SetValue(InputRowHeightProperty, value);
+            }
+        }
+        public static readonly DependencyProperty InfoRowHeightProperty =
+        DependencyProperty.Register(
+        "InfoRowHeight", typeof(int),
+        typeof(ComputerDisplay)
+        );
+        public int InfoRowHeight
+        {
+            get { return (int)GetValue(InfoRowHeightProperty); }
+            set
+            {
+                SetValue(InfoRowHeightProperty, value);
+            }
+        }
+
         public static readonly DependencyProperty ComputerProperty =
         DependencyProperty.Register(
         "Computer", typeof(Computer),
@@ -71,6 +99,12 @@ namespace SatDeploy
             {
                 DeleteClick(this, new RoutedEventArgs());
             }
+        }
+
+        private void lblId_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (infoRowDefinition.Height.Value == 0) infoRowDefinition.Height = new GridLength(InfoRowHeight);
+            else infoRowDefinition.Height = new GridLength(0);
         }
     }
 }

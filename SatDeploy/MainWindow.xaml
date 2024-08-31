@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SatDeploy"
         mc:Ignorable="d"
-        Title="SatDeploy" Height="450" Width="800" Closing="Window_Closing">
+        Title="SatDeploy" Height="600" Width="1200" Closing="Window_Closing">
     <Grid>
         <TabControl SelectedIndex="0">
             <TabItem Header="Deploy">
@@ -39,7 +39,7 @@
                                             <local:ComputerDisplay x:Name="cd" Computer="{Binding}" DeleteClick="ComputerDisplay_DeleteClick" ApplicationList="{ Binding RelativeSource={
                                                                                                             RelativeSource FindAncestor, 
                                                                                                             AncestorType={x:Type Window}},
-                                                                                                          Path=DataContext.Configuration.Applications}" Height="32"/>
+                                                                                                          Path=DataContext.Configuration.Applications}" InputRowHeight="28" InfoRowHeight="200"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -48,41 +48,6 @@
                     </Border>
                 </Grid>
             </TabItem>
-            <!--<TabItem Header="Computers">
-                <Grid Background="#FFE5E5E5">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="32"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    <local:LocationSelector Grid.Row="0" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
-                    <Border Grid.Row="1" BorderBrush="Black" BorderThickness="1" Margin="1">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="35"/>
-                                <RowDefinition />
-                            </Grid.RowDefinitions>
-                            <Label Content="Computers" FontSize="16" FontWeight="Bold"/>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding Configuration.Computers}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <local:ComputerDisplay Computer="{Binding}" DeleteClick="ComputerDisplay_DeleteClick" ApplicationList="{ Binding RelativeSource={
-                                                                                                            RelativeSource FindAncestor, 
-                                                                                                            AncestorType={x:Type Window}},
-                                                                                                          Path=DataContext.Configuration.Applications}" Height="32"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>-->
             <TabItem Header="Build">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>
@@ -104,14 +69,14 @@
                     </Grid>
                     <Grid Grid.Row="1" Grid.ColumnSpan="2">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*"/>
-                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="1*"/>
                         </Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="2*"/>
+                                    <!--<ColumnDefinition Width="2*"/>-->
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35"/>
@@ -132,14 +97,14 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
-                                <local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>
+                                <!--<local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>-->
                             </Grid>
                         </Border>
                         <Border Grid.Column="1" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1*"/>
-                                    <ColumnDefinition Width="2*"/>
+                                    <!--<ColumnDefinition Width="2*"/>-->
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35"/>

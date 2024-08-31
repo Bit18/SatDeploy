@@ -13,20 +13,23 @@ namespace SatDeploy.Data.Raw
         public string Description { get; set; }
         public int SourceAppId { get; set; }
         public bool Selected { get; set; }
-        public int Iteration {  get; set; }
-        public string InfoContents { get; set; }
+
+        public string DeployedAppName {  get; set; }
+        public int DeployedAppIteration {  get; set; }
+        public string DeployedAppInfo { get; set; }
 
         [JsonConstructor]
-        public D_Computer_1(string id, string description, int sourceAppId, bool selected, int iteration, string infoContents)
+        public D_Computer_1(string id, string description, int sourceAppId, bool selected,string deployedAppName, int deployedAppIteration, string deployedAppInfo)
         {
             Id = id;
             Description = description;
             SourceAppId = sourceAppId;
             Selected = selected;
-            Iteration = iteration;
-            InfoContents = infoContents;
+            DeployedAppName = deployedAppName;
+            DeployedAppIteration = deployedAppIteration;
+            DeployedAppInfo = deployedAppInfo;
         }
-        public D_Computer_1(string id) : this(id, "", -1, false, 0, "") { }
-        internal D_Computer_1() : this("", "", -1, false, 0, "") { }
+        public D_Computer_1(string id) : this(id, "", -1, false, "",  0, "") { }
+        internal D_Computer_1() : this("") { }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -66,7 +67,15 @@ namespace SatDeploy.Data
 
                         compDir.CreateSubdirectory("!_" + app.Name);
 
-                        c.InfoContents = app.InfoContents;
+                        c.DeployedAppName = app.Name;
+                        c.DeployedAppIteration = app.Iteration;
+                        c.DeployedAppInfo = app.InfoContents;
+                    }
+                    else
+                    {
+                        c.DeployedAppName = "";
+                        c.DeployedAppIteration = 0;
+                        c.DeployedAppInfo = "";
                     }
                 }
             }
