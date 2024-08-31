@@ -18,7 +18,7 @@
         </Border.Style>
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="{Binding InputRowHeight}"/>
+                <RowDefinition Height="{Binding TopRowHeight}"/>
                 <RowDefinition x:Name="infoRowDefinition" Height="0"/>
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>

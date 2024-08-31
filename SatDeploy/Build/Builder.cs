@@ -221,7 +221,7 @@ namespace SatDeploy.Build
                 content.AppendLine("    libraries = {");
                 foreach (Library l in libs)
                 {
-                    content.AppendLine("        '" + l.Name + " v" + l.Iteration + " (" + l.BuildDateTime.ToString("yyyy/MM/dd HH:mm") + ")',");
+                    content.AppendLine("        '" + l.BuildDateTime.ToString("yyyy/MM/dd HH:mm") + " - " + l.Name + " v" + l.Iteration + "',");
                 }
                 if (libs.Count > 0) content.Remove(content.Length - 3, 1);
                 content.AppendLine("    }");

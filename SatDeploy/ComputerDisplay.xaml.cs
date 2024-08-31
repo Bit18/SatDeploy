@@ -25,17 +25,17 @@ namespace SatDeploy
         public event RoutedEventHandler DeleteClick;
 
 
-        public static readonly DependencyProperty InputRowHeightProperty =
+        public static readonly DependencyProperty TopRowHeightProperty =
         DependencyProperty.Register(
-        "InputRowHeight", typeof(int),
+        "TopRowHeight", typeof(int),
         typeof(ComputerDisplay)
         );
-        public int InputRowHeight
+        public int TopRowHeight
         {
-            get { return (int)GetValue(InputRowHeightProperty); }
+            get { return (int)GetValue(TopRowHeightProperty); }
             set
             {
-                SetValue(InputRowHeightProperty, value);
+                SetValue(TopRowHeightProperty, value);
             }
         }
         public static readonly DependencyProperty InfoRowHeightProperty =

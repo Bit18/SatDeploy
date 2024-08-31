@@ -43,11 +43,6 @@ namespace SatDeploy
             }
         }
 
-        private void BtnRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            _data.Configuration.Refresh();
-        }
-
         private void ComputerDisplay_DeleteClick(object sender, RoutedEventArgs e)
         {
             var c = (sender as ComputerDisplay);

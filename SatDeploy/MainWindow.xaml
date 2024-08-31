@@ -39,7 +39,7 @@
                                             <local:ComputerDisplay x:Name="cd" Computer="{Binding}" DeleteClick="ComputerDisplay_DeleteClick" ApplicationList="{ Binding RelativeSource={
                                                                                                             RelativeSource FindAncestor, 
                                                                                                             AncestorType={x:Type Window}},
-                                                                                                          Path=DataContext.Configuration.Applications}" InputRowHeight="28" InfoRowHeight="200"/>
+                                                                                                          Path=DataContext.Configuration.Applications}" TopRowHeight="28" InfoRowHeight="200"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -92,7 +92,10 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <local:ApplicationDisplay Application="{Binding}" Height="32" MouseLeftButtonUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
+                                                <local:ApplicationDisplay Application="{Binding}" LibrariesList="{ Binding RelativeSource={
+                                                                                                            RelativeSource FindAncestor, 
+                                                                                                            AncestorType={x:Type Window}},
+                                                                                                          Path=DataContext.Configuration.Libraries}" TopRowHeight="28" InfoRowHeight="200" MouseLeftButtonUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -120,7 +123,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <local:LibraryDisplay Library="{Binding}" Height="32" DeleteClick="LibraryDisplay_DeleteClick"/>
+                                                <local:LibraryDisplay Library="{Binding}" TopRowHeight="28" InfoRowHeight="110" DeleteClick="LibraryDisplay_DeleteClick"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -131,6 +134,5 @@
                 </Grid>
             </TabItem>
         </TabControl>
-        <Button x:Name="BtnRefresh" Margin="3" HorizontalAlignment="Right" VerticalAlignment="Top" Content="Refresh" Click="BtnRefresh_Click"/>
     </Grid>
 </Window>

@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:SatDeploy"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1">
+             d:DesignHeight="40" d:DesignWidth="800">
+    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1" MouseLeftButtonUp="LayoutRoot_MouseLeftButtonUp">
         <Border.Style>
             <Style TargetType="Border">
                 <Style.Triggers>
@@ -17,6 +17,10 @@
             </Style>
         </Border.Style>
         <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{Binding TopRowHeight}" />
+                <RowDefinition x:Name="infoRowDefinition" Height="0"/>
+            </Grid.RowDefinitions>
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -32,15 +36,17 @@
                 </Grid.Style>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="26"/>
                 </Grid.ColumnDefinitions>
                 <Label Content="{Binding Library.Name}" Grid.Column="0" MouseRightButtonUp="Label_MouseRightButtonUp"/>
-                <Button x:Name="BtnDelete" Grid.Column="1" Margin="2" Padding="3" Click="BtnDelete_Click">
+                <Label Content="{Binding Library.Iteration}" ContentStringFormat="v{0}" HorizontalContentAlignment="Right" Grid.Column="1" MouseRightButtonUp="Label_MouseRightButtonUp"/>
+                <Button x:Name="BtnDelete" Grid.Column="2" Margin="2" Padding="3" Click="BtnDelete_Click">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Library.Exists}" Value="True">
-                                    <Setter Property="Visibility" Value="Hidden"/>
+                                    <Setter Property="Visibility" Value="Collapsed"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -49,23 +55,28 @@
                 </Button>
             </Grid>
             <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding EditMode}" Value="True">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding EditMode}" Value="False">
-                                <Setter Property="Visibility" Value="Hidden"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="tbName" Text="{Binding EditedName, Mode=TwoWay}" Grid.Column="0" Padding="2" TextAlignment="Left" VerticalContentAlignment="Center" KeyDown="TextBox_KeyDown" LostFocus="tbName_LostFocus"/>
+                <TextBox x:Name="tbName" Text="{Binding EditedName, Mode=TwoWay}" Grid.Column="0" Padding="2" TextAlignment="Left" VerticalContentAlignment="Center" KeyDown="TextBox_KeyDown" LostFocus="tbName_LostFocus">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding EditMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding EditMode}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
             </Grid>
+
+            <ScrollViewer Grid.Row="1" Grid.ColumnSpan="99" Margin="10,2">
+                <TextBlock Text="{Binding Library.InfoContents}" Padding="10,5" Background="White"/>
+            </ScrollViewer>
         </Grid>
     </Border>
 </UserControl>
