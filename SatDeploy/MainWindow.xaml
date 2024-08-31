@@ -76,7 +76,6 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1*"/>
-                                    <!--<ColumnDefinition Width="2*"/>-->
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35"/>
@@ -100,14 +99,12 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
-                                <!--<local:ApplicationDetails Grid.Row="1" Grid.Column="1" Application="{Binding Path=SelectedApplication}" LibrariesList="{Binding Path=Configuration.Libraries}"/>-->
                             </Grid>
                         </Border>
                         <Border Grid.Column="1" Margin="1" BorderThickness="1" BorderBrush="Black" Padding="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1*"/>
-                                    <!--<ColumnDefinition Width="2*"/>-->
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="35"/>

@@ -99,7 +99,6 @@ namespace SatDeploy.Build
                         foreach (Library library in app.Libraries)
                         {
                             DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
-                            //DirectoryInfo? libTargetLatestDir = new DirectoryInfo(libTargetDir.FullName);
                             DirectoryInfo createdDir = appTargetDir.CreateSubdirectory(library.Name);
 
                             CopyDirectory(libTargetDir, createdDir, true);

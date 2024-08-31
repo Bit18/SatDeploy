@@ -261,7 +261,6 @@ namespace SatDeploy.Data
 
             var options = new JsonSerializerOptions { WriteIndented = true };
             string jsonString = JsonSerializer.Serialize<D_Configuration_1>(Base, options);
-            //Debug.WriteLine("JSON: " + jsonString);
 
             File.WriteAllText(fileName, jsonString);
         }

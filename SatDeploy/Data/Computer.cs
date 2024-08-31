@@ -49,7 +49,6 @@ namespace SatDeploy.Data
                 {
                     SourceAppId = -1;
                 }
-                //if (this.Selected) { this.Selected = false; }
                 OnPropertyChanged(); 
             }
         }

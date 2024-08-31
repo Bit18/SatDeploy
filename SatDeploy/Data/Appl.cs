@@ -17,7 +17,6 @@ namespace SatDeploy.Data
     {
         public int Id { 
             get => Base.Id;
-            //set { Base.Id = value; OnPropertyChanged(); }
         }
         public string Name
         {
@@ -79,29 +78,12 @@ namespace SatDeploy.Data
         internal Appl(D_Appl_1 b, bool newApplication = false)
         {
             Base = b;
-            //Libraries = new(_librariesCollection);
+
             ObservableCollection<Library> libraries = new ObservableCollection<Library>();
-
-            //_libs = new(new ObservableCollection<string>());
-
-            //foreach (var db in Base.Libraries)
-            //{
-            //    libraries.Add(new Library(db));
-            //}
             _libraries = new ProtectedCollection<Library>(libraries, Libraries_CollectionChanged);
-
-
-            //foreach (var db in Base.LibraryIds)
-            //    _librariesCollection.Add(db);
-            //_librariesCollection.CollectionChanged += Libraries_CollectionChanged;
 
             New = newApplication;
         }
-
-        //public void Finalize()
-        //{
-        //    _libraries.
-        //}
 
         public void addLibrary(Library lib)
         {
@@ -120,8 +102,6 @@ namespace SatDeploy.Data
             New = false;
         }
 
-        //private ObservableCollection<string> _librariesCollection { get; set; } = new();
-        //public ReadOnlyObservableCollection<string> Libraries { get; private set; }
         private ProtectedCollection<Library> _libraries;
         public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
 
@@ -142,8 +122,6 @@ namespace SatDeploy.Data
                         break;
                     }
             }
-
-            //OnPropertyChanged(nameof(_librariesCollection));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
