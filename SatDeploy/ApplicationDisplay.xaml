@@ -96,7 +96,7 @@
                                 <CheckBox.Style>
                                     <Style TargetType="CheckBox">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Path=Exists}" Value="False">
+                                            <DataTrigger Binding="{Binding Exists}" Value="False">
                                                 <Setter Property="Foreground" Value="Salmon"/>
                                             </DataTrigger>
                                         </Style.Triggers>

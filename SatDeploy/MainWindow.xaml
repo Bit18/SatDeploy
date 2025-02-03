@@ -17,9 +17,10 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="32"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="200"/>
                     </Grid.RowDefinitions>
-                    <Button x:Name="Deploy" Content="Build &amp; Deploy" Margin="3" Padding="0" Click="Deploy_Click" />
-                    <local:LocationSelector Grid.Row="0" Grid.Column="1" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
+                    <Button x:Name="Deploy" Grid.Row="2" Grid.ColumnSpan="2" Content="Build &amp; Deploy" Margin="3" Padding="0" Click="Deploy_Click" FontSize="100" FontWeight="Bold" />
+                    <local:LocationSelector Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
                     <Border Grid.Row="1" Grid.ColumnSpan="99" BorderBrush="Black" BorderThickness="1" Margin="1">
                         <Grid>
                             <Grid.RowDefinitions>

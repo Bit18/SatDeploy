@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Diagnostics;
 
 namespace SatDeploy
 {
@@ -65,16 +66,24 @@ namespace SatDeploy
 
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {
-            Cursor c = this.Cursor;
-            this.Cursor = Cursors.Wait;
-            this.IsEnabled = false;
+            Process[] pname = Process.GetProcessesByName("FactoryGameSteam");
+            if (pname.Length == 0)
+            {
+                MessageBox.Show("Satisfactory is not running! Load up the save before deploying.");
+            }
+            else
+            {
+                Cursor c = this.Cursor;
+                this.Cursor = Cursors.Wait;
+                this.IsEnabled = false;
 
-            List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
+                List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
 
-            _data.BuildAndDeploy(deployList);
+                _data.BuildAndDeploy(deployList);
 
-            this.IsEnabled = true;
-            this.Cursor = c;
+                this.IsEnabled = true;
+                this.Cursor = c;
+            }
         }
         private void Build_Click(object sender, RoutedEventArgs e)
         {

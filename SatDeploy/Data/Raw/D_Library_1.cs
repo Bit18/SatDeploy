@@ -15,17 +15,19 @@ namespace SatDeploy.Data.Raw
         public int Iteration { get; set; }
         public DateTime BuildDateTime { get; set; }
         public string InfoContents { get; set; }
+        public List<string> Requirements { get; set; }
 
         [JsonConstructor]
-        public D_Library_1(int id, string name, int iteration, DateTime buildDateTime, string infoContents)
+        public D_Library_1(int id, string name, int iteration, DateTime buildDateTime, string infoContents, List<string> requirements)
         {
             Id = id;
             Name = name;
             Iteration = iteration;
             BuildDateTime = buildDateTime;
             InfoContents = infoContents;
+            Requirements = requirements;
         }
-        public D_Library_1(int id, string name) : this(id, name, 0, DateTime.MinValue, "") { }
+        public D_Library_1(int id, string name) : this(id, name, 0, DateTime.MinValue, "", new()) { }
         internal D_Library_1() : this(0, "") { }
     }
 }

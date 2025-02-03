@@ -7,6 +7,7 @@ using System.Linq;
 using System.Printing.IndexedProperties;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace SatDeploy.Build
 {
@@ -40,10 +41,22 @@ namespace SatDeploy.Build
                         foreach (FileInfo file in libTargetDir.GetFiles()) file.Delete();
                         foreach (DirectoryInfo dir in libTargetDir.GetDirectories()) dir.Delete(true);
 
+                        List<string> reqs = new List<string>();
+                        FileInfo[] reqfiles = libSourceDir.GetFiles("requirements.txt");
+                        if(reqfiles.Length > 0)
+                        {
+                            string[] lines = File.ReadAllLines(reqfiles[0].FullName);
+                            foreach(string s in lines)
+                            {
+                                if (s != "") reqs.Add(s);
+                            }
+                        }
+                        library.Requirements = reqs;
+
                         CopyDirectory(libSourceDir, libTargetDir, true);
                         library.BuildDateTime = DateTime.Now;
                         StringBuilder sb = new StringBuilder();
-                        string[] info = BuildVersionInfoLua(library.Name, ++library.Iteration, library.BuildDateTime, true);
+                        string[] info = BuildVersionInfoLua(library.Name, ++library.Iteration, library.BuildDateTime, true, null, library.Requirements);
                         library.InfoContents = info[0];
                         sb.AppendLine(info[0] + info[1]);
                         sb.AppendLine(BuildLoadLua(libTargetDir, libTargetDir.Name));
@@ -165,11 +178,67 @@ namespace SatDeploy.Build
             return libDirs.Count == libs.Count && allDirs.Count == libs.Count;
         }
 
+        private static void buildOrder(List<Library> libs)
+        {
+            List<string> newOrder = new List<string>();
+
+            foreach(Library l in libs)
+            {
+                foreach(string r in l.Requirements)
+                {
+                    if(libs.Where(x => x.Name == r).Count() < 1)
+                    {
+                        MessageBox.Show("Error: Required library not included in build. " + r);
+                    }
+                }
+            }
+
+            int tries = 0;
+            int i = 0;
+            while (i < libs.Count)
+            {
+                bool correct = true;
+                foreach (string s in libs[i].Requirements) {
+                    if (!newOrder.Contains(s)) 
+                    {
+                        Library l = libs[i];
+                        libs.Remove(l);
+                        libs.Add(l);
+                        correct = false;
+                        break;
+                    }
+                }
+                if (correct)
+                {
+                    newOrder.Add(libs[i].Name);
+                    tries = 0;
+                    i++;
+                }
+                else
+                {
+                    if (tries++ == libs.Count - newOrder.Count)
+                    {
+                        MessageBox.Show("Error: Could not order libraries. recursive dependency.");
+                        break;
+                    }
+                }
+            }
+            //StringBuilder sb = new StringBuilder();
+            //foreach (string s in newOrder) sb.Append(s + ", ");
+            //sb.AppendLine();
+            //foreach (Library s in libs) sb.Append(s.Name + ", ");
+            //MessageBox.Show(sb.ToString());
+        }
+
         private static String BuildLoadLibLua(ReadOnlyObservableCollection<Library> libs)
         {
             StringBuilder content = new StringBuilder();
 
-            foreach (Library f in libs)
+            List<Library> order = new List<Library>();
+            foreach (Library lib in libs) order.Add(lib);
+            buildOrder(order);
+
+            foreach (Library f in order)
             {
                 content.AppendLine("fs.doFile('" + f.Name + "/load.lua')");
             }
@@ -184,10 +253,13 @@ namespace SatDeploy.Build
             {
                 string s = f.FullName.Replace(dir.FullName+"\\", "");
                 s = s.Replace(@"\", @"/");
-                if(libName != null)
-                    content.AppendLine("fs.doFile('" + libName + "/" + s + "')");
-                else if (s != "init.lua")
-                    content.AppendLine("fs.doFile('" + s + "')");
+                if (s.Contains(".lua"))
+                {
+                    if (libName != null)
+                        content.AppendLine("fs.doFile('" + libName + "/" + s + "')");
+                    else if (s != "init.lua")
+                        content.AppendLine("fs.doFile('" + s + "')");
+                }
             }
 
             if (libName == null)
@@ -201,7 +273,7 @@ namespace SatDeploy.Build
 
             return content.ToString();
         }
-        private static string[] BuildVersionInfoLua(string name, int iterationNr, DateTime dateTime, bool lib, ReadOnlyObservableCollection<Library> libs = null)
+        private static string[] BuildVersionInfoLua(string name, int iterationNr, DateTime dateTime, bool lib, ReadOnlyObservableCollection<Library> libs = null, List<string> reqs = null)
         {
             string[] strings = new string[2];
             StringBuilder content = new StringBuilder();
@@ -213,10 +285,19 @@ namespace SatDeploy.Build
 
             content.AppendLine("    name = '" + name + "',");
             content.AppendLine("    iteration = " + iterationNr + ",");
-            if (lib) content.AppendLine("    dateTime = '" + dateTime.ToString("yyyy/MM/dd HH:mm") + "'");
+            content.AppendLine("    dateTime = '" + dateTime.ToString("yyyy/MM/dd HH:mm") + "',");
+            if (lib)
+            {
+                content.AppendLine("    requirements = {");
+                foreach (string r in reqs)
+                {
+                    content.AppendLine("        '" + r + "',");
+                }
+                if (reqs.Count > 0) content.Remove(content.Length - 3, 1);
+                content.AppendLine("    }");
+            }
             if (!lib)
             {
-                content.AppendLine("    dateTime = '" + dateTime.ToString("yyyy/MM/dd HH:mm") + "',");
                 content.AppendLine("    libraries = {");
                 foreach (Library l in libs)
                 {

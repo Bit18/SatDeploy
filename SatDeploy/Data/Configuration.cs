@@ -163,7 +163,8 @@ namespace SatDeploy.Data
                 DirectoryInfo compDir = new DirectoryInfo(ComputersLocation);
                 foreach (DirectoryInfo d in compDir.GetDirectories())
                 {
-                    if (Computers.Count(x => x.Id == d.Name) == 0)
+                    if (d.Name == "Icons" || d.Name == "Sounds") { }
+                    else if (Computers.Count(x => x.Id == d.Name) == 0)
                     {
                         _computers.Add(new Computer(new D_Computer_1(d.Name)));
                     }

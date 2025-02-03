@@ -21,8 +21,8 @@
 	- b. Build now only builds an App or Library when changes are made
 			- itteration is incremented each build
 	- c. info can be viewed per application or library
-	- d. after a new build the built apps and libraries are highlighted in the Build tab
+	- d. ---> after a new build the built apps and libraries are highlighted in the Build tab
 	- e. info can also be viewed for a computer (displays current info of installed app + libraries)
 	- f. Iteration number is displayed next to Compputer, Application and Library
-			- when computer not yet deployed set this to text "undeployed" and color red
-			- when computer app switched set this to "[deployed appname]" and color red
+			- --> when computer not yet deployed set this to text "undeployed" and color red
+			- --> when computer app switched set this to "[deployed appname]" and color red

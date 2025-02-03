@@ -66,6 +66,11 @@ namespace SatDeploy.Data
             get => Base.InfoContents;
             set { Base.InfoContents = value; OnPropertyChanged(); }
         }
+        public List<string> Requirements
+        {
+            get => Base.Requirements;
+            set { Base.Requirements = value; OnPropertyChanged(); }
+        }
 
         public bool New { get; set; }
         public void UsedBy(Appl app)
