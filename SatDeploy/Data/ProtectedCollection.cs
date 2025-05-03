@@ -95,26 +95,6 @@ namespace SatDeploy.Data
             add { ((INotifyCollectionChanged)Items).CollectionChanged += value; }
             remove { ((INotifyCollectionChanged)Items).CollectionChanged -= value; }
         }
-        //private void Items_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        //{
-        //    switch (e.Action)
-        //    {
-        //        case NotifyCollectionChangedAction.Add:
-        //            {
-        //                if (e.NewItems is not null)
-        //                    foreach (TData added in e.NewItems) _baseList.Add((TRaw)(added.Base));
-        //                break;
-        //            }
-        //        case NotifyCollectionChangedAction.Remove:
-        //            {
-        //                if (e.OldItems is not null)
-        //                    foreach (TData removed in e.OldItems) _baseList.Remove((TRaw)(removed.Base));
-        //                break;
-        //            }
-        //    }
-
-        //    OnPropertyChanged(nameof(_itemCollection));
-        //}
 
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string? name = null)

@@ -34,12 +34,16 @@ namespace SatDeploy.Data
         public Appl? SourceApp
         {
             get => _sourceApp;
-            set { 
+            set {
+                if (_sourceApp == value) return;
+                if (SourceApp != null) SourceApp.PropertyChanged -= SourceApp_PropertyChanged;
                 _sourceApp = value;
                 if (value != null)
                 {
+                    value.PropertyChanged += SourceApp_PropertyChanged;
                     value.SetAsSourceOf(this);
                     SourceAppId = value.Id;
+                    if (!value.Exists && this.Selected) this.Selected = false;
                 }
                 else
                 {
@@ -49,11 +53,42 @@ namespace SatDeploy.Data
             }
         }
 
+        private void SourceApp_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(Appl.Exists)) return;
+            Appl? s = sender as Appl;
+            if (s != null && s.Exists == false && this.Selected) { this.Selected = false; }
+        }
+
         private bool _exists;
         public bool Exists
         {
             get => _exists;
-            set { _exists = value; OnPropertyChanged(); }
+            set { _exists = value;
+                if (!_exists && this.Selected) { this.Selected = false; }
+                OnPropertyChanged(); }
+        }
+
+        public bool Selected
+        {
+            get => Base.Selected;
+            set { Base.Selected = value; OnPropertyChanged(); }
+        }
+
+        public string DeployedAppName
+        {
+            get => Base.DeployedAppName;
+            set { Base.DeployedAppName = value; OnPropertyChanged(); }
+        }
+        public int DeployedAppIteration
+        {
+            get => Base.DeployedAppIteration;
+            set { Base.DeployedAppIteration = value; OnPropertyChanged(); }
+        }
+        public string DeployedAppInfo
+        {
+            get => Base.DeployedAppInfo;
+            set { Base.DeployedAppInfo = value; OnPropertyChanged(); }
         }
 
         IRaw IData.Base => Base;

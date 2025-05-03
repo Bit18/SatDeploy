@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Diagnostics;
 
 namespace SatDeploy
 {
@@ -43,11 +44,6 @@ namespace SatDeploy
             }
         }
 
-        private void BtnRefresh_Click(object sender, RoutedEventArgs e)
-        {
-            _data.Configuration.Refresh();
-        }
-
         private void ComputerDisplay_DeleteClick(object sender, RoutedEventArgs e)
         {
             var c = (sender as ComputerDisplay);
@@ -70,15 +66,24 @@ namespace SatDeploy
 
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {
-            List<Computer> deployList = new List<Computer>();
-            foreach (Computer comp in _data.Configuration.Computers) {
-                ContentPresenter contentPresenter = (ContentPresenter)(icComputerDisplays.ItemContainerGenerator.ContainerFromItem(comp));
-                ComputerDisplay compD = (ComputerDisplay)contentPresenter.ContentTemplate.FindName("cd", contentPresenter);
-
-                if (compD.Deploy) deployList.Add(comp);
+            Process[] pname = Process.GetProcessesByName("FactoryGameSteam");
+            if (pname.Length == 0)
+            {
+                MessageBox.Show("Satisfactory is not running! Load up the save before deploying.");
             }
+            else
+            {
+                Cursor c = this.Cursor;
+                this.Cursor = Cursors.Wait;
+                this.IsEnabled = false;
 
-            _data.BuildAndDeploy(deployList);
+                List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
+
+                _data.BuildAndDeploy(deployList);
+
+                this.IsEnabled = true;
+                this.Cursor = c;
+            }
         }
         private void Build_Click(object sender, RoutedEventArgs e)
         {

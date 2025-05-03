@@ -61,8 +61,6 @@ namespace SatDeploy.Data
                 OnPropertyChanged(); }
         }
 
-
-
         internal D_Configuration_1 Base { get; private set; }
         public Configuration() : this(new D_Configuration_1()) { }
         internal Configuration(D_Configuration_1 b)
@@ -95,9 +93,11 @@ namespace SatDeploy.Data
             foreach (var db in Base.Computers)
             {
                 Computer comp = new Computer(db);
+                bool sel = comp.Selected;
                 Appl? app = Applications.FirstOrDefault(x => x.Id == comp.SourceAppId);
                 comp.SourceApp = app;
                 computers.Add(comp);
+                comp.Selected = sel;
             }
             _computers = new ProtectedCollection<Computer, D_Computer_1>(computers, Base.Computers);
 
@@ -122,7 +122,7 @@ namespace SatDeploy.Data
                     if (Applications.Count(x => x.Name == d.Name) == 0)
                     {
                         int appId = Base.AppIdCounter++;
-                        _applications.Add(new Appl(new D_Appl_1(appId, d.Name, new()), true));
+                        _applications.Add(new Appl(new D_Appl_1(appId, d.Name), true));
                     }
                 }
                 List<Appl> rem = new List<Appl>();
@@ -163,9 +163,10 @@ namespace SatDeploy.Data
                 DirectoryInfo compDir = new DirectoryInfo(ComputersLocation);
                 foreach (DirectoryInfo d in compDir.GetDirectories())
                 {
-                    if (Computers.Count(x => x.Id == d.Name) == 0)
+                    if (d.Name == "Icons" || d.Name == "Sounds") { }
+                    else if (Computers.Count(x => x.Id == d.Name) == 0)
                     {
-                        _computers.Add(new Computer(new D_Computer_1(d.Name, "", -1)));
+                        _computers.Add(new Computer(new D_Computer_1(d.Name)));
                     }
                 }
                 foreach(Computer comp in Computers)
@@ -261,7 +262,6 @@ namespace SatDeploy.Data
 
             var options = new JsonSerializerOptions { WriteIndented = true };
             string jsonString = JsonSerializer.Serialize<D_Configuration_1>(Base, options);
-            Debug.WriteLine("JSON: " + jsonString);
 
             File.WriteAllText(fileName, jsonString);
         }

@@ -6,10 +6,16 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>construction_256dp_E8EAED_FILL0_wght400_GRAD0_opsz48.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="Resources\bin.png" />
+    <None Remove="SplashScreen1.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="construction_256dp_E8EAED_FILL0_wght400_GRAD0_opsz48.ico" />
   </ItemGroup>
 
   <ItemGroup>

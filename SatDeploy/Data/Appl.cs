@@ -17,7 +17,6 @@ namespace SatDeploy.Data
     {
         public int Id { 
             get => Base.Id;
-            //set { Base.Id = value; OnPropertyChanged(); }
         }
         public string Name
         {
@@ -54,6 +53,21 @@ namespace SatDeploy.Data
             get => _exists;
             set { _exists = value; OnPropertyChanged(); }
         }
+        public int Iteration
+        {
+            get => Base.Iteration;
+            set { Base.Iteration = value; OnPropertyChanged(); }
+        }
+        public DateTime BuildDateTime
+        {
+            get => Base.BuildDateTime;
+            set { Base.BuildDateTime = value; OnPropertyChanged(); }
+        }
+        public string InfoContents
+        {
+            get => Base.InfoContents;
+            set { Base.InfoContents = value; OnPropertyChanged(); }
+        }
 
         public bool New { get; set; }
 
@@ -64,29 +78,12 @@ namespace SatDeploy.Data
         internal Appl(D_Appl_1 b, bool newApplication = false)
         {
             Base = b;
-            //Libraries = new(_librariesCollection);
+
             ObservableCollection<Library> libraries = new ObservableCollection<Library>();
-
-            //_libs = new(new ObservableCollection<string>());
-
-            //foreach (var db in Base.Libraries)
-            //{
-            //    libraries.Add(new Library(db));
-            //}
             _libraries = new ProtectedCollection<Library>(libraries, Libraries_CollectionChanged);
-
-
-            //foreach (var db in Base.LibraryIds)
-            //    _librariesCollection.Add(db);
-            //_librariesCollection.CollectionChanged += Libraries_CollectionChanged;
 
             New = newApplication;
         }
-
-        //public void Finalize()
-        //{
-        //    _libraries.
-        //}
 
         public void addLibrary(Library lib)
         {
@@ -105,8 +102,6 @@ namespace SatDeploy.Data
             New = false;
         }
 
-        //private ObservableCollection<string> _librariesCollection { get; set; } = new();
-        //public ReadOnlyObservableCollection<string> Libraries { get; private set; }
         private ProtectedCollection<Library> _libraries;
         public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
 
@@ -127,8 +122,6 @@ namespace SatDeploy.Data
                         break;
                     }
             }
-
-            //OnPropertyChanged(nameof(_librariesCollection));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

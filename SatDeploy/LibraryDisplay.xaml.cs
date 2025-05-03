@@ -23,6 +23,33 @@ namespace SatDeploy
     {
         public event RoutedEventHandler DeleteClick;
 
+        public static readonly DependencyProperty TopRowHeightProperty =
+        DependencyProperty.Register(
+        "TopRowHeight", typeof(int),
+        typeof(LibraryDisplay)
+        );
+        public int TopRowHeight
+        {
+            get { return (int)GetValue(TopRowHeightProperty); }
+            set
+            {
+                SetValue(TopRowHeightProperty, value);
+            }
+        }
+        public static readonly DependencyProperty InfoRowHeightProperty =
+        DependencyProperty.Register(
+        "InfoRowHeight", typeof(int),
+        typeof(LibraryDisplay)
+        );
+        public int InfoRowHeight
+        {
+            get { return (int)GetValue(InfoRowHeightProperty); }
+            set
+            {
+                SetValue(InfoRowHeightProperty, value);
+            }
+        }
+
         public static readonly DependencyProperty LibraryProperty =
         DependencyProperty.Register(
         "Library", typeof(Library),
@@ -109,6 +136,12 @@ namespace SatDeploy
         private void tbName_LostFocus(object sender, RoutedEventArgs e)
         {
             this.EditMode = false;
+        }
+
+        private void LayoutRoot_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (infoRowDefinition.Height.Value == 0) infoRowDefinition.Height = new GridLength(InfoRowHeight);
+            else infoRowDefinition.Height = new GridLength(0);
         }
     }
 }

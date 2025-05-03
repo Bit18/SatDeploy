@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:SatDeploy"
              mc:Ignorable="d" 
              d:DesignHeight="40" d:DesignWidth="800">
-    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1">
+    <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Margin="1"  MouseLeftButtonUp="lblId_MouseLeftButtonUp">
         <Border.Style>
             <Style TargetType="Border">
                 <Style.Triggers>
@@ -17,21 +17,23 @@
             </Style>
         </Border.Style>
         <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{Binding TopRowHeight}"/>
+                <RowDefinition x:Name="infoRowDefinition" Height="0"/>
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="20"/>
                 <ColumnDefinition Width="240"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="25"/>
             </Grid.ColumnDefinitions>
-            <CheckBox x:Name="cbDeploy" Grid.Column="0" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Deploy}">
+            <CheckBox x:Name="cbDeploy" Grid.Column="0" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Computer.Selected, Mode=TwoWay}">
                 <CheckBox.Style>
                     <Style TargetType="CheckBox">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Computer.Exists}" Value="False">
-                                <Setter Property="Visibility" Value="Hidden"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Computer.SourceAppId}" Value="-1">
                                 <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Computer.SourceApp.Exists}" Value="False">
@@ -41,7 +43,7 @@
                     </Style>
                 </CheckBox.Style>
             </CheckBox>
-            <Label Content="{Binding Computer.Id}" Grid.Column="1"/>
+            <Label x:Name="lblId" Content="{Binding Computer.Id}" Grid.Column="1"/>
             <TextBox Grid.Column="2" Margin="2" VerticalContentAlignment="Center" Text="{Binding Computer.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <ComboBox Grid.Column="3" Margin="2" SelectedValue="{Binding Computer.SourceApp, Mode=TwoWay}"  ItemsSource="{Binding ApplicationList}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="ComboBox_MouseRightButtonUp">
                 <ComboBox.Style>
@@ -54,7 +56,25 @@
                     </Style>
                 </ComboBox.Style>
             </ComboBox>
-            <Button x:Name="BtnDelete" Grid.Column="4" Margin="2" Padding="3" Click="BtnDelete_Click">
+            <TextBlock Grid.Column="4" Margin="5">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0} v{1} [{2}]">
+                        <Binding Path="Computer.DeployedAppName"/>
+                        <Binding Path="Computer.DeployedAppIteration"/>
+                        <Binding Path="Computer.SourceApp.Iteration"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Computer.DeployedAppName}" Value="">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <Button x:Name="BtnDelete" Grid.Column="5" Margin="2" Padding="3" Click="BtnDelete_Click">
                 <Button.Style>
                     <Style TargetType="Button">
                         <Style.Triggers>
@@ -66,6 +86,10 @@
                 </Button.Style>
                 <Image Source="Resources/bin.png"/>
             </Button>
+
+            <ScrollViewer Grid.Row="1" Grid.ColumnSpan="99" Margin="10,2">
+                <TextBlock Text="{Binding Computer.DeployedAppInfo}" Padding="10,5" Background="White"/>
+            </ScrollViewer>
         </Grid>
     </Border>
 </UserControl>
