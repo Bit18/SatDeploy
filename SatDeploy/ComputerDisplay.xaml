@@ -58,9 +58,10 @@
             </ComboBox>
             <TextBlock Grid.Column="4" Margin="5">
                 <TextBlock.Text>
-                    <MultiBinding StringFormat="{}{0} v{1}">
+                    <MultiBinding StringFormat="{}{0} v{1} [{2}]">
                         <Binding Path="Computer.DeployedAppName"/>
                         <Binding Path="Computer.DeployedAppIteration"/>
+                        <Binding Path="Computer.SourceApp.Iteration"/>
                     </MultiBinding>
                 </TextBlock.Text>
                 <TextBlock.Style>

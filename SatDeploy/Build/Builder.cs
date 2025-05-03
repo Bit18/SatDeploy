@@ -264,6 +264,9 @@ namespace SatDeploy.Build
 
             if (libName == null)
             {
+                content.AppendLine("print('-------------------------------')");
+                content.AppendLine("print('APP: ' .. version.toString())");
+                content.AppendLine("print('-------------------------------')");
                 content.AppendLine("fs.doFile('init.lua')");
             }
             else
@@ -311,12 +314,12 @@ namespace SatDeploy.Build
             strings[0] = content.ToString();
             content.Clear();
 
-            content.AppendLine("function " + n + ".toString ()");
+            content.AppendLine("function " + n + ".toString()");
             content.AppendLine("    return " + n + ".name .. ' | v' .. " + n + ".iteration .. ' | ' .. " + n + ".dateTime");
             content.AppendLine("end");
             if (!lib)
             {
-                content.AppendLine("function " + n + ".librariesToString ()");
+                content.AppendLine("function " + n + ".librariesToString()");
                 content.AppendLine("    return table.concat(" + n + ".libraries,' | ')");
                 content.AppendLine("end");
             }

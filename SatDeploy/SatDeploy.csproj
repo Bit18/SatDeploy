@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <None Remove="Resources\bin.png" />
+    <None Remove="SplashScreen1.png" />
   </ItemGroup>
 
   <ItemGroup>
