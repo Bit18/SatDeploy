@@ -13,6 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows.Data;
 
 namespace SatDeploy.Data
 {
@@ -98,8 +99,10 @@ namespace SatDeploy.Data
                 comp.SourceApp = app;
                 computers.Add(comp);
                 comp.Selected = sel;
+                comp.AllowFilter = true;
             }
             _computers = new ProtectedCollection<Computer, D_Computer_1>(computers, Base.Computers);
+            computerView = CollectionViewSource.GetDefaultView(_computers.Items);
 
             Refresh();
         }
@@ -185,6 +188,51 @@ namespace SatDeploy.Data
         private ProtectedCollection<Computer, D_Computer_1> _computers;
 
         public ReadOnlyObservableCollection<Computer> Computers { get => _computers.Items; }
+
+        private ICollectionView computerView;
+
+        public ICollectionView ComputerView
+        {
+            get => computerView;
+        }
+
+        private string descriptionFilter = "";
+        public string DescriptionFilter
+        {
+            get { return descriptionFilter; }
+            set
+            {
+                if (descriptionFilter != value)
+                {
+                    descriptionFilter = value;
+                    ApplyComputerFilter();
+                    OnPropertyChanged();
+                }
+            }
+        }
+        private Appl applicationFilter = null;
+        public Appl ApplicationFilter
+        {
+            get { return applicationFilter; }
+            set
+            {
+                if (applicationFilter != value)
+                {
+                    applicationFilter = value;
+                    ApplyComputerFilter();
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public void ApplyComputerFilter()
+        {
+            computerView.Filter = (object p) => {
+                bool descriptionFiltered = (p as Computer).Description.Contains(descriptionFilter, StringComparison.OrdinalIgnoreCase);
+                bool applicationFiltered = applicationFilter == null ? true : (p as Computer).SourceApp == applicationFilter;
+                bool checkedComps = (p as Computer).Selected;
+                return ((descriptionFiltered && applicationFiltered) || checkedComps);
+            };
+        }
 
         public void removeComputer(Computer comp)
         {

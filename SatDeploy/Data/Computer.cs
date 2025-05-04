@@ -69,10 +69,15 @@ namespace SatDeploy.Data
                 OnPropertyChanged(); }
         }
 
+        public bool AllowFilter { get; set; } = false;
         public bool Selected
         {
             get => Base.Selected;
-            set { Base.Selected = value; OnPropertyChanged(); }
+            set { 
+                Base.Selected = value; 
+                OnPropertyChanged();
+                if (AllowFilter) DeployData.Instance.Configuration.ApplyComputerFilter();
+            }
         }
 
         public string DeployedAppName
