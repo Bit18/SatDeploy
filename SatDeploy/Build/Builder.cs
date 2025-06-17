@@ -8,6 +8,7 @@ using System.Printing.IndexedProperties;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Documents;
 
 namespace SatDeploy.Build
 {
@@ -80,19 +81,48 @@ namespace SatDeploy.Build
 
                 if (appTargetDir != null && appSourceDir != null)
                 {
-                    List<string> libNames = new List<string>();
-                    foreach (Library l in app.Libraries) libNames.Add(l.Name);
+                    List<string> reqs = new List<string>();
+                    FileInfo[] reqfiles = appSourceDir.GetFiles("requirements.txt");
+                    if (reqfiles.Length > 0)
+                    {
+                        string[] lines = File.ReadAllLines(reqfiles[0].FullName);
+                        foreach (string s in lines)
+                        {
+                            if (s != "") reqs.Add(s);
+                        }
+                    }
+                    app.Requirements = reqs;
 
+
+                    List<Library> libraries = new List<Library>();
+                    List<string> problems = new List<string>();
+                    foreach (string s in app.Requirements)
+                    {
+                        Library? l = config.Libraries.FirstOrDefault(x => x.Name == s);
+                        if (l != null) libraries.AddRange(GetLibraryList(config, l, problems));
+                        else problems.Add($"{s} library not found! Requirement of {app.Name}.");
+                    }
+                    libraries = libraries.DistinctBy(lib => lib.Id).ToList();
+                    app.BuildProblems = problems;
+
+                    List<string> libNames = new List<string>();
+                    foreach (Library l in libraries) libNames.Add(l.Name);
 
                     List<string> ignoreFolders = new List<string>();
                     foreach (DirectoryInfo i in appSourceDir.GetDirectories()) ignoreFolders.Add(i.Name);
 
                     bool allLibrariesInBuildFolder = AllLibrariesDetected(appTargetDir, libNames, ignoreFolders);
 
-                    List<Library> unchangedLibs = app.Libraries.Except(builtLibs).ToList();
-                    bool changedLibs = unchangedLibs.Count() != app.Libraries.Count();
+                    List<Library> unchangedLibs = libraries.Except(builtLibs).ToList();
+                    bool changedLibs = unchangedLibs.Count() != libraries.Count();
                     bool changed = ChangesDetected(appSourceDir, appTargetDir, buildFileIgnore, libNames);
-                    if (changed || changedLibs || !allLibrariesInBuildFolder)
+                    if (problems.Count() > 0)
+                    {
+                        StringBuilder sb = new StringBuilder();
+                        foreach (string p in problems) sb.AppendLine(p);
+                        MessageBox.Show(sb.ToString(), $"{app.Name} build not completed, due to the following errors.", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                    else if (changed || changedLibs || !allLibrariesInBuildFolder)
                     {
                         foreach (FileInfo file in appTargetDir.GetFiles()) file.Delete();
                         foreach (DirectoryInfo dir in appTargetDir.GetDirectories()) dir.Delete(true);
@@ -100,16 +130,16 @@ namespace SatDeploy.Build
                         CopyDirectory(appSourceDir, appTargetDir, true);
                         app.BuildDateTime = DateTime.Now;
                         StringBuilder sb = new StringBuilder();
-                        string[] info = BuildVersionInfoLua(app.Name, ++app.Iteration, app.BuildDateTime, false, app.Libraries);
+                        string[] info = BuildVersionInfoLua(app.Name, ++app.Iteration, app.BuildDateTime, false, libraries, app.Requirements);
                         app.InfoContents = info[0];
                         sb.AppendLine(info[0] + info[1]);
-                        sb.AppendLine(BuildLoadLibLua(app.Libraries));
+                        sb.AppendLine(BuildLoadLibLua(libraries));
                         sb.AppendLine(BuildLoadLua(appTargetDir));
 
 
                         File.WriteAllText(appTargetDir + "\\load.lua", sb.ToString());
 
-                        foreach (Library library in app.Libraries)
+                        foreach (Library library in libraries)
                         {
                             DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
                             DirectoryInfo createdDir = appTargetDir.CreateSubdirectory(library.Name);
@@ -119,6 +149,21 @@ namespace SatDeploy.Build
                     }
                 }
             }
+        }
+
+        private static List<Library> GetLibraryList(Configuration config, Library l, List<string> problems)
+        {
+            List<Library> list = new List<Library>();
+            list.Add(l);
+            foreach (string s in l.Requirements)
+            {
+                Library? l2 = config.Libraries.FirstOrDefault(x => x.Name == s);
+
+                if (l2 != null) list.AddRange(GetLibraryList(config, l2, problems)); 
+                else problems.Add($"{s} library not found! Requirement of {l.Name}."); 
+                    
+            }
+            return list;
         }
 
         /// <summary>
@@ -230,7 +275,7 @@ namespace SatDeploy.Build
             //MessageBox.Show(sb.ToString());
         }
 
-        private static String BuildLoadLibLua(ReadOnlyObservableCollection<Library> libs)
+        private static String BuildLoadLibLua(List<Library> libs)
         {
             StringBuilder content = new StringBuilder();
 
@@ -276,7 +321,7 @@ namespace SatDeploy.Build
 
             return content.ToString();
         }
-        private static string[] BuildVersionInfoLua(string name, int iterationNr, DateTime dateTime, bool lib, ReadOnlyObservableCollection<Library> libs = null, List<string> reqs = null)
+        private static string[] BuildVersionInfoLua(string name, int iterationNr, DateTime dateTime, bool lib, List<Library> libs = null, List<string> reqs = null)
         {
             string[] strings = new string[2];
             StringBuilder content = new StringBuilder();
@@ -289,7 +334,7 @@ namespace SatDeploy.Build
             content.AppendLine("    name = '" + name + "',");
             content.AppendLine("    iteration = " + iterationNr + ",");
             content.AppendLine("    dateTime = '" + dateTime.ToString("yyyy/MM/dd HH:mm") + "',");
-            if (lib)
+            if (reqs != null)
             {
                 content.AppendLine("    requirements = {");
                 foreach (string r in reqs)

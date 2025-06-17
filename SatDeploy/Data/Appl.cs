@@ -68,6 +68,23 @@ namespace SatDeploy.Data
             get => Base.InfoContents;
             set { Base.InfoContents = value; OnPropertyChanged(); }
         }
+        public List<string> Requirements
+        {
+            get => Base.Requirements;
+            set { Base.Requirements = value; OnPropertyChanged(); }
+        }
+        public List<string> BuildProblems
+        {
+            get => Base.BuildProblems;
+            set { Base.BuildProblems = value; 
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Valid));
+            }
+        }
+        public bool Valid
+        {
+            get { return Base.BuildProblems.Count == 0; }
+        }
 
         public bool New { get; set; }
 
@@ -79,49 +96,12 @@ namespace SatDeploy.Data
         {
             Base = b;
 
-            ObservableCollection<Library> libraries = new ObservableCollection<Library>();
-            _libraries = new ProtectedCollection<Library>(libraries, Libraries_CollectionChanged);
-
             New = newApplication;
-        }
-
-        public void addLibrary(Library lib)
-        {
-            _libraries.Add(lib);
-            lib.UsedBy(this);
-            New = false;
-        }
-        public void removeLibrary(Library lib)
-        {
-            _libraries.Remove(lib);
-            New = false;
         }
 
         public void SetAsSourceOf(Computer comp)
         {
             New = false;
-        }
-
-        private ProtectedCollection<Library> _libraries;
-        public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
-
-        private void Libraries_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-        {
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    {
-                        if (e.NewItems is not null)
-                            foreach (Library added in e.NewItems) if(!Base.LibraryIds.Contains(added.Id)) Base.LibraryIds.Add(added.Id);
-                        break;
-                    }
-                case NotifyCollectionChangedAction.Remove:
-                    {
-                        if (e.OldItems is not null)
-                            foreach (Library removed in e.OldItems) if (Base.LibraryIds.Contains(removed.Id)) Base.LibraryIds.Remove(removed.Id);
-                        break;
-                    }
-            }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

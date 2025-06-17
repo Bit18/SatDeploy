@@ -11,22 +11,26 @@ namespace SatDeploy.Data.Raw
     {
         public int Id { get; }
         public string Name { get; set; }
-        public List<int> LibraryIds { get; set; }
+        //public List<int> LibraryIds { get; set; }
         public int Iteration { get; set; }
         public DateTime BuildDateTime { get; set; }
         public string InfoContents { get; set; }
+        public List<string> Requirements { get; set; }
+        public List<string> BuildProblems { get; set; }
 
         [JsonConstructor]
-        public D_Appl_1(int id, string name, List<int> libraryIds, int iteration, DateTime buildDateTime, string infoContents)
+        public D_Appl_1(int id, string name, int iteration, DateTime buildDateTime, string infoContents, List<string> requirements, List<string> buildProblems)
         {
             Id = id;
             Name = name;
-            LibraryIds = libraryIds;
+            //LibraryIds = libraryIds;
             Iteration = iteration;
             BuildDateTime = buildDateTime;
             InfoContents = infoContents;
+            Requirements = requirements;
+            BuildProblems = buildProblems;
         }
-        public D_Appl_1(int id, string name) : this(id, name, new(), 0, DateTime.MinValue, "") { }
+        public D_Appl_1(int id, string name) : this(id, name, 0, DateTime.MinValue, "", new(), new()) { }
         internal D_Appl_1() : this(0, "") { }
     }
 }

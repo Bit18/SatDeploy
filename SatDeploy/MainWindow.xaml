@@ -106,10 +106,12 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <local:ApplicationDisplay Application="{Binding}" LibrariesList="{ Binding RelativeSource={
-                                                                                                            RelativeSource FindAncestor, 
-                                                                                                            AncestorType={x:Type Window}},
-                                                                                                          Path=DataContext.Configuration.Libraries}" TopRowHeight="28" InfoRowHeight="200" MouseLeftButtonUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
+                                                                          <!--LibrariesList="{ Binding RelativeSource={
+                                                                                                    RelativeSource FindAncestor, 
+                                                                                                    AncestorType={x:Type Window}},
+                                                                                                    Path=DataContext.Configuration.Libraries}"--> 
+                                                <local:ApplicationDisplay Application="{Binding}" 
+                                                                          TopRowHeight="28" InfoRowHeight="200" MouseLeftButtonUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
