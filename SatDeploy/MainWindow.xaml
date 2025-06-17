@@ -23,12 +23,26 @@
                     <local:LocationSelector Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" LabelText="Deploy path:" LabelWidth="85" TargetPath="{Binding Configuration.ComputersLocation, Mode=TwoWay}"/>
                     <Border Grid.Row="1" Grid.ColumnSpan="99" BorderBrush="Black" BorderThickness="1" Margin="1">
                         <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="25"/>
+                                <ColumnDefinition Width="137"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="45"/>
+                            </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="35"/>
                                 <RowDefinition />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Computers" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Button x:Name="deselectAllBtn" Margin="2" Height="15" Width="15" Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Right" Click="deselectAllBtn_Click"/>
+                            <TextBlock Text="Computers" Grid.Column="1" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
+                            <TextBlock Text="Filter:" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="14" Margin="4"/>
+                            <TextBox x:Name="descriptionFilterTb" Grid.Row="0" Grid.Column="3" Margin="2" VerticalContentAlignment="Center" Text="{Binding Configuration.DescriptionFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" GotFocus="descriptionFilterTb_GotFocus"/>
+                            <ComboBox x:Name="applicationFilterCb" Grid.Row="0" Grid.Column="4" VerticalContentAlignment="Center" ItemsSource="{Binding Configuration.Applications}" Margin="2" SelectedItem="{Binding Configuration.ApplicationFilter, Mode=TwoWay}" DisplayMemberPath="Name" AllowDrop="False" MouseRightButtonUp="applicationFilterCb_MouseRightButtonUp"/>
+                            <Button x:Name="clearFilterBtn" Grid.Row="0" Grid.Column="5" Margin="2" Width="20" Height="20" VerticalContentAlignment="Center" HorizontalAlignment="Left" Content="X" Click="clearFilterBtn_Click" />
+                            <ScrollViewer Grid.Row="1" Grid.ColumnSpan="99" VerticalScrollBarVisibility="Visible">
                                 <ItemsControl x:Name="icComputerDisplays" ItemsSource="{Binding Configuration.Computers}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>

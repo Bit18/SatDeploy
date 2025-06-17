@@ -67,17 +67,32 @@ namespace SatDeploy
         private void Deploy_Click(object sender, RoutedEventArgs e)
         {
             Process[] pname = Process.GetProcessesByName("FactoryGameSteam");
+            bool deploy = true;
             if (pname.Length == 0)
             {
-                MessageBox.Show("Satisfactory is not running! Load up the save before deploying.");
+                var result = MessageBox.Show("Satisfactory is not running! Deploy anyway?", "Deploy anyway?", MessageBoxButton.YesNo);
+                if (result == MessageBoxResult.No)
+                {
+                    deploy = false;
+                }
             }
-            else
+
+            if (deploy)
             {
                 Cursor c = this.Cursor;
                 this.Cursor = Cursors.Wait;
                 this.IsEnabled = false;
 
                 List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
+
+                int hiddenDeploy = 0;
+                foreach (Computer computer in deployList)
+                {
+                    if (_data.Configuration.ComputerView .Contains(computer))
+                    {
+                        hiddenDeploy++;
+                    }
+                }
 
                 _data.BuildAndDeploy(deployList);
 
@@ -88,6 +103,32 @@ namespace SatDeploy
         private void Build_Click(object sender, RoutedEventArgs e)
         {
             Builder.Build(_data.Configuration);
+        }
+
+        private void clearFilterBtn_Click(object sender, RoutedEventArgs e)
+        {
+            applicationFilterCb.SelectedItem = null;
+            descriptionFilterTb.Text = string.Empty;
+        }
+
+        private void applicationFilterCb_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            applicationFilterCb.SelectedItem = null;
+        }
+
+        private void descriptionFilterTb_GotFocus(object sender, RoutedEventArgs e)
+        {
+            (sender as TextBox).SelectAll();
+        }
+
+        private void deselectAllBtn_Click(object sender, RoutedEventArgs e)
+        {
+            List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
+            foreach (Computer c in deployList)
+            {
+                c.Selected = false;
+            }
+            //_data.Configuration.ApplyComputerFilter();
         }
     }
 }
