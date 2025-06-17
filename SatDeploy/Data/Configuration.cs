@@ -13,7 +13,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Data;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace SatDeploy.Data
 {
@@ -301,6 +303,31 @@ namespace SatDeploy.Data
             //{
             //    app.removeLibrary(lib);
             //}
+        }
+
+        public bool LibraryRenamed(Library l, string oldName)
+        {
+            foreach (Library lib in _libraries.Items)
+            {
+                FileInfo? reqFile = lib.RequirementFile;
+                if (reqFile != null)
+                {
+                    string text = File.ReadAllText(reqFile.FullName);
+                    text = text.Replace(oldName, l.Name);
+                    File.WriteAllText(reqFile.FullName, text);
+                }
+            }
+            foreach (Appl app in _applications.Items)
+            {
+                FileInfo? reqFile = app.RequirementFile;
+                if (reqFile != null)
+                {
+                    string text = File.ReadAllText(reqFile.FullName);
+                    text = text.Replace(oldName, l.Name);
+                    File.WriteAllText(reqFile.FullName, text);
+                }
+            }
+            return true;
         }
         #endregion
 

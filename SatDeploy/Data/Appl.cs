@@ -86,6 +86,44 @@ namespace SatDeploy.Data
             get { return Base.BuildProblems.Count == 0; }
         }
 
+        public DirectoryInfo? SourceLocation
+        {
+            get
+            {
+                Configuration c = DeployData.Instance.Configuration;
+                DirectoryInfo applSource = new DirectoryInfo(c.SourceCodeLocation + "\\Applications");
+                DirectoryInfo? applSourceDir = applSource.GetDirectories().FirstOrDefault(x => x.Name == Name);
+
+                return applSourceDir;
+            }
+        }
+
+        public DirectoryInfo? TargetLocation
+        {
+            get
+            {
+
+                Configuration c = DeployData.Instance.Configuration;
+                DirectoryInfo applTarget = new DirectoryInfo(c.BuildLocation + "\\Applications");
+                DirectoryInfo? applTargetDir = applTarget.GetDirectories().FirstOrDefault(x => x.Name == Name);
+
+                return applTargetDir;
+            }
+        }
+
+        public FileInfo? RequirementFile
+        {
+            get
+            {
+                if (SourceLocation != null)
+                {
+                    FileInfo[] reqfiles = SourceLocation.GetFiles("requirements.txt");
+                    if (reqfiles.Length > 0) return reqfiles[0];
+                }
+                return null;
+            }
+        }
+
         public bool New { get; set; }
 
         IRaw IData.Base => Base;

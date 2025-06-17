@@ -16,8 +16,8 @@ namespace SatDeploy.Build
     {
         public static void Build(Configuration config)
         {
-            DirectoryInfo librariesSource = new DirectoryInfo(config.SourceCodeLocation + "\\Libraries");
-            DirectoryInfo applicationsSource = new DirectoryInfo(config.SourceCodeLocation + "\\Applications");
+            //DirectoryInfo librariesSource = new DirectoryInfo(config.SourceCodeLocation + "\\Libraries");
+            //DirectoryInfo applicationsSource = new DirectoryInfo(config.SourceCodeLocation + "\\Applications");
             DirectoryInfo librariesTarget = new DirectoryInfo(config.BuildLocation + "\\Libraries");
             DirectoryInfo applicationsTarget = new DirectoryInfo(config.BuildLocation + "\\Applications");
 
@@ -32,8 +32,10 @@ namespace SatDeploy.Build
                     librariesTarget.CreateSubdirectory(library.Name);
                 }
 
-                DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
-                DirectoryInfo? libSourceDir = librariesSource.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                //DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                //DirectoryInfo? libSourceDir = librariesSource.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                DirectoryInfo? libTargetDir = library.TargetLocation;
+                DirectoryInfo? libSourceDir = library.SourceLocation;
 
                 if (libTargetDir != null && libSourceDir != null)
                 {
@@ -75,9 +77,10 @@ namespace SatDeploy.Build
                 {
                     applicationsTarget.CreateSubdirectory(app.Name);
                 }
-                DirectoryInfo? appTargetDir = applicationsTarget.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
-                DirectoryInfo? appSourceDir = applicationsSource.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
-
+                //DirectoryInfo? appTargetDir = applicationsTarget.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
+                //DirectoryInfo? appSourceDir = applicationsSource.GetDirectories().FirstOrDefault(x => x.Name == app.Name);
+                DirectoryInfo? appTargetDir = app.TargetLocation;
+                DirectoryInfo? appSourceDir = app.SourceLocation;
 
                 if (appTargetDir != null && appSourceDir != null)
                 {
@@ -141,7 +144,8 @@ namespace SatDeploy.Build
 
                         foreach (Library library in libraries)
                         {
-                            DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                            //DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == library.Name);
+                            DirectoryInfo? libTargetDir = library.TargetLocation;
                             DirectoryInfo createdDir = appTargetDir.CreateSubdirectory(library.Name);
 
                             CopyDirectory(libTargetDir, createdDir, true);

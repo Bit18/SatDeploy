@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         Title="SatDeploy" Height="600" Width="1200" Closing="Window_Closing">
     <Grid>
-        <TabControl SelectedIndex="0">
+        <TabControl SelectedIndex="0" TabStripPlacement="Top">
             <TabItem Header="Deploy">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>
@@ -145,6 +145,10 @@
                             </Grid>
                         </Border>
                     </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Manual" >
+                <Grid Background="#FFE5E5E5">
                 </Grid>
             </TabItem>
         </TabControl>

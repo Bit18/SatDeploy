@@ -23,11 +23,20 @@ namespace SatDeploy.Data
             set {
                 if (Exists)
                 {
-                    try 
-                    { 
+                    try
+                    {
                         DeployData c = DeployData.Instance;
                         Directory.Move(c.Configuration.SourceCodeLocation + "\\Libraries\\" + Base.Name, c.Configuration.SourceCodeLocation + "\\Libraries\\" + value);
                         Directory.Move(c.Configuration.BuildLocation + "\\Libraries\\" + Base.Name, c.Configuration.BuildLocation + "\\Libraries\\" + value);
+
+                        string oldName = Base.Name;
+                        Base.Name = value;
+                        New = false;
+
+                        c.Configuration.LibraryRenamed(this, oldName);
+
+                        OnPropertyChanged();
+                        return;
                     }
                     catch (IOException e) {
                         MessageBox.Show(e.Message);
@@ -42,6 +51,43 @@ namespace SatDeploy.Data
                 Base.Name = value;
                 New = false; 
                 OnPropertyChanged(); 
+            }
+        }
+
+        public DirectoryInfo? SourceLocation
+        {
+            get
+            {
+                Configuration c = DeployData.Instance.Configuration;
+                DirectoryInfo librariesSource = new DirectoryInfo(c.SourceCodeLocation + "\\Libraries");
+                DirectoryInfo? libSourceDir = librariesSource.GetDirectories().FirstOrDefault(x => x.Name == Name);
+
+                return libSourceDir;
+            }
+        }
+
+        public DirectoryInfo? TargetLocation
+        {
+            get
+            {
+
+                Configuration c = DeployData.Instance.Configuration;
+                DirectoryInfo librariesTarget = new DirectoryInfo(c.BuildLocation + "\\Libraries");
+                DirectoryInfo? libTargetDir = librariesTarget.GetDirectories().FirstOrDefault(x => x.Name == Name);
+
+                return libTargetDir;
+            }
+        }
+        public FileInfo? RequirementFile
+        {
+            get
+            {
+                if (SourceLocation != null)
+                {
+                    FileInfo[] reqfiles = SourceLocation.GetFiles("requirements.txt");
+                    if (reqfiles.Length > 0) return reqfiles[0];
+                }
+                return null;
             }
         }
 
