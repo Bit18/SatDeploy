@@ -162,37 +162,4 @@ namespace SatDeploy
             else infoRowDefinition.Height = new GridLength(0);
         }
     }
-    //public class CheckedProxy
-    //{
-    //    public Appl app { get; set; }
-    //    public Library lib { get; set; }
-
-    //    public bool IsChecked
-    //    {
-    //        get { return app.Libraries.Contains(lib); }
-    //        set { 
-    //            if (value == true) app.addLibrary(lib); 
-    //            else  app.removeLibrary(lib);
-    //        }
-    //    }
-    //    public string Name
-    //    {
-    //        get { return lib.Name; }
-    //    }
-    //}
-    //public class CBtoAppLibrariesConverter : IMultiValueConverter
-    //{
-    //    public object Convert(object[] value, Type targetType, object parameter, CultureInfo culture)
-    //    {
-    //        Appl a = value[0] as Appl;
-    //        Library l = value[1] as Library;
-
-    //        return new CheckedProxy { app = a, lib = l };
-    //    }
-
-    //    public object[] ConvertBack(object value, Type[] targetType, object parameter, CultureInfo culture)
-    //    {
-    //        return new object[] { Binding.DoNothing, Binding.DoNothing };
-    //    }
-    //}
 }

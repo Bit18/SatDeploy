@@ -85,30 +85,6 @@
                     <ColumnDefinition />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <!--<ListBox x:Name="lbLibraries" Grid.Column="0" ItemsSource="{Binding LibrariesList}" ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <CheckBox Name="checkBox" Content="{Binding Name}" IsChecked="{Binding IsChecked}">
-                                <CheckBox.DataContext>
-                                    <MultiBinding Converter="{StaticResource CB_Converter}">
-                                        <Binding Path="Application" RelativeSource="{RelativeSource Mode=FindAncestor,
-                                                     AncestorType=UserControl}"/>
-                                        <Binding Path="."/>
-                                    </MultiBinding>
-                                </CheckBox.DataContext>
-                                <CheckBox.Style>
-                                    <Style TargetType="CheckBox">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Exists}" Value="False">
-                                                <Setter Property="Foreground" Value="Salmon"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </CheckBox.Style>
-                            </CheckBox>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>-->
                 <ScrollViewer Grid.Column="0" Margin="10,2">
                     <TextBlock Text="{Binding Application.InfoContents}" Padding="10,5" Background="White"/>
                 </ScrollViewer>
