@@ -6,13 +6,16 @@
              xmlns:local="clr-namespace:SatDeploy"
              mc:Ignorable="d" 
              d:DesignHeight="40" d:DesignWidth="800">
-    <UserControl.Resources>
+    <!--<UserControl.Resources>
         <local:CBtoAppLibrariesConverter x:Key="CB_Converter"/>
-    </UserControl.Resources>
+    </UserControl.Resources>-->
     <Border x:Name="LayoutRoot" BorderThickness="1" BorderBrush="DimGray" Padding="1" Margin="1" MouseLeftButtonUp="LayoutRoot_MouseLeftButtonUp">
         <Border.Style>
             <Style TargetType="Border">
                 <Style.Triggers>
+                    <DataTrigger Binding="{Binding Application.Valid}" Value="False">
+                        <Setter Property="Background" Value="Yellow"/>
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Application.Exists}" Value="False">
                         <Setter Property="Background" Value="Salmon"/>
                     </DataTrigger>
@@ -82,33 +85,39 @@
                     <ColumnDefinition />
                     <ColumnDefinition />
                 </Grid.ColumnDefinitions>
-                <ListBox x:Name="lbLibraries" Grid.Column="0" ItemsSource="{Binding LibrariesList}" ScrollViewer.VerticalScrollBarVisibility="Auto">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <CheckBox Name="checkBox" Content="{Binding Name}" IsChecked="{Binding IsChecked}">
-                                <CheckBox.DataContext>
-                                    <MultiBinding Converter="{StaticResource CB_Converter}">
-                                        <Binding Path="Application" RelativeSource="{RelativeSource Mode=FindAncestor,
-                                                     AncestorType=UserControl}"/>
-                                        <Binding Path="."/>
-                                    </MultiBinding>
-                                </CheckBox.DataContext>
-                                <CheckBox.Style>
-                                    <Style TargetType="CheckBox">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Exists}" Value="False">
-                                                <Setter Property="Foreground" Value="Salmon"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </CheckBox.Style>
-                            </CheckBox>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <ScrollViewer Grid.Column="1" Margin="10,2">
+                <ScrollViewer Grid.Column="0" Margin="10,2">
                     <TextBlock Text="{Binding Application.InfoContents}" Padding="10,5" Background="White"/>
                 </ScrollViewer>
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <Label Content="Build errors:" FontWeight="Bold" FontSize="14" >
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="Visibility" Value="Hidden" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Application.Valid}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Application.BuildProblems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Label Content="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

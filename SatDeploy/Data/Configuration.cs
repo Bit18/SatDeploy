@@ -13,7 +13,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Data;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace SatDeploy.Data
 {
@@ -82,11 +84,6 @@ namespace SatDeploy.Data
             foreach (var db in Base.Applications)
             {
                 Appl appl = new Appl(db);
-                foreach(int lib in db.LibraryIds)
-                {
-                    Library l = libraries.FirstOrDefault(x => x.Id == lib);
-                    if (l != null) appl.addLibrary(l);
-                }
                 applications.Add(appl);
             }
             _applications = new ProtectedCollection<Appl, D_Appl_1>(applications, Base.Applications);
@@ -276,18 +273,6 @@ namespace SatDeploy.Data
             else { 
                 //throw new Exception(SourceCodeLocation + "\\Libraries directory not found!"); 
             }
-
-
-            //foreach (Appl app in Applications)
-            //{
-            //    List<string> rem = new();
-
-            //    foreach (string lib in app.Libraries)
-            //        if (Libraries.Count(x => x.Name == lib) == 0) { rem.Add(lib); }
-
-            //    foreach (string lib in rem)
-            //        app.removeLibrary(lib);
-            //}
         }
 
         private ProtectedCollection<Library, D_Library_1> _libraries;
@@ -297,10 +282,31 @@ namespace SatDeploy.Data
         public void removeLibrary(Library lib)
         {
             _libraries.Remove(lib);
-            foreach (Appl app in Applications)
+        }
+
+        public bool LibraryRenamed(Library l, string oldName)
+        {
+            foreach (Library lib in _libraries.Items)
             {
-                app.removeLibrary(lib);
+                FileInfo? reqFile = lib.RequirementFile;
+                if (reqFile != null)
+                {
+                    string text = File.ReadAllText(reqFile.FullName);
+                    text = text.Replace(oldName, l.Name);
+                    File.WriteAllText(reqFile.FullName, text);
+                }
             }
+            foreach (Appl app in _applications.Items)
+            {
+                FileInfo? reqFile = app.RequirementFile;
+                if (reqFile != null)
+                {
+                    string text = File.ReadAllText(reqFile.FullName);
+                    text = text.Replace(oldName, l.Name);
+                    File.WriteAllText(reqFile.FullName, text);
+                }
+            }
+            return true;
         }
         #endregion
 
