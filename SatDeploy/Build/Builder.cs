@@ -334,7 +334,7 @@ namespace SatDeploy.Build
                     content.AppendLine("        '" + r + "',");
                 }
                 if (reqs.Count > 0) content.Remove(content.Length - 3, 1);
-                content.AppendLine("    }");
+                content.AppendLine("    },");
             }
             if (!lib)
             {

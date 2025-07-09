@@ -106,10 +106,10 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                                          <!--LibrariesList="{ Binding RelativeSource={
+                                                <!--LibrariesList="{ Binding RelativeSource={
                                                                                                     RelativeSource FindAncestor, 
                                                                                                     AncestorType={x:Type Window}},
-                                                                                                    Path=DataContext.Configuration.Libraries}"--> 
+                                                                                                    Path=DataContext.Configuration.Libraries}"-->
                                                 <local:ApplicationDisplay Application="{Binding}" 
                                                                           TopRowHeight="28" InfoRowHeight="200" MouseLeftButtonUp="ApplicationDisplay_MouseUp" DeleteClick="ApplicationDisplay_DeleteClick"/>
                                             </DataTemplate>
@@ -147,10 +147,7 @@
                     </Grid>
                 </Grid>
             </TabItem>
-            <TabItem Header="Manual" >
-                <Grid Background="#FFE5E5E5">
-                </Grid>
-            </TabItem>
         </TabControl>
+        <!--<Button Content="Manual" HorizontalAlignment="Right" VerticalAlignment="Top" />-->
     </Grid>
 </Window>
