@@ -65,7 +65,7 @@ namespace SatDeploy.Data
 
                         Builder.CopyDirectory(buildDir, compDir, true);
 
-                        compDir.CreateSubdirectory("!_" + app.Name);
+                        //compDir.CreateSubdirectory("!_" + app.Name);
 
                         c.DeployedAppName = app.Name;
                         c.DeployedAppIteration = app.Iteration;
