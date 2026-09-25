@@ -133,8 +133,10 @@ namespace SatDeploy.Build
                         sb.AppendLine(BuildLoadLibLua(libraries));
                         sb.AppendLine(BuildLoadLua(appTargetDir));
 
-
                         File.WriteAllText(appTargetDir + "\\load.lua", sb.ToString());
+
+                        string infoFile = BuildApplicationVersionInfo(app.Name, app.Iteration, app.BuildDateTime, libraries, app.Requirements);
+                        File.WriteAllText(appTargetDir + "\\" + app.Name+ "_v" + app.Iteration + ".txt", infoFile);
 
                         foreach (Library library in libraries)
                         {
@@ -176,9 +178,9 @@ namespace SatDeploy.Build
         private static bool ChangesDetected(DirectoryInfo source, DirectoryInfo target, List<string> ignoreFiles, List<string> ignoreFolders)
         {
             List<DirectoryInfo> sourceDirs = source.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
-            List<FileInfo> sourceFiles = source.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+            List<FileInfo> sourceFiles = source.GetFiles().Where(x => x.Extension.Equals(".lua", StringComparison.OrdinalIgnoreCase) && ignoreFiles.Contains(x.Name) == false).ToList();
             List<DirectoryInfo> targetDirs = target.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
-            List<FileInfo> targetFiles = target.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+            List<FileInfo> targetFiles = target.GetFiles().Where(x => x.Extension.Equals(".lua", StringComparison.OrdinalIgnoreCase) && ignoreFiles.Contains(x.Name) == false).ToList();
 
             if (sourceFiles.Except(targetFiles, new FileNameComparer()).ToList().Count > 0) { 
                 return true; 
@@ -277,7 +279,7 @@ namespace SatDeploy.Build
 
             foreach (Library f in order)
             {
-                content.AppendLine("fs.doFile('" + f.Name + "/load.lua')");
+                content.AppendLine("filesystem.doFile('" + f.Name + "/load.lua')");
             }
 
             return content.ToString();
@@ -293,9 +295,9 @@ namespace SatDeploy.Build
                 if (s.Contains(".lua"))
                 {
                     if (libName != null)
-                        content.AppendLine("fs.doFile('" + libName + "/" + s + "')");
+                        content.AppendLine("filesystem.doFile('" + libName + "/" + s + "')");
                     else if (s != "init.lua")
-                        content.AppendLine("fs.doFile('" + s + "')");
+                        content.AppendLine("filesystem.doFile('" + s + "')");
                 }
             }
 
@@ -304,7 +306,7 @@ namespace SatDeploy.Build
                 content.AppendLine("print('-------------------------------')");
                 content.AppendLine("print('APP: ' .. version.toString())");
                 content.AppendLine("print('-------------------------------')");
-                content.AppendLine("fs.doFile('init.lua')");
+                content.AppendLine("filesystem.doFile('init.lua')");
             }
             else
             {
@@ -334,7 +336,7 @@ namespace SatDeploy.Build
                     content.AppendLine("        '" + r + "',");
                 }
                 if (reqs.Count > 0) content.Remove(content.Length - 3, 1);
-                content.AppendLine("    }");
+                content.AppendLine("    },");
             }
             if (!lib)
             {
@@ -351,19 +353,57 @@ namespace SatDeploy.Build
             strings[0] = content.ToString();
             content.Clear();
 
-            content.AppendLine("function " + n + ".toString()");
-            content.AppendLine("    return " + n + ".name .. ' | v' .. " + n + ".iteration .. ' | ' .. " + n + ".dateTime");
+            content.AppendLine("function " + n + ".toString(v)");
+            content.AppendLine("    if v ~= nil then ");
+            content.AppendLine("        return v.name .. ' | v' .. v.iteration .. ' | ' .. v.dateTime");
+            content.AppendLine("    else");
+            content.AppendLine("        return " + n + ".name .. ' | v' .. " + n + ".iteration .. ' | ' .. " + n + ".dateTime");
+            content.AppendLine("    end");
             content.AppendLine("end");
             if (!lib)
             {
-                content.AppendLine("function " + n + ".librariesToString()");
-                content.AppendLine("    return table.concat(" + n + ".libraries,' | ')");
+                content.AppendLine("function " + n + ".librariesToString(v)");
+                content.AppendLine("    if v ~= nil then ");
+                content.AppendLine("        return table.concat(v.libraries,' | ')");
+                content.AppendLine("    else");
+                content.AppendLine("        return table.concat(" + n + ".libraries,' | ')");
+                content.AppendLine("    end");
+                content.AppendLine("end");
+
+                content.AppendLine("function " + n + ".dataCopy()");
+                content.AppendLine("    local cop = {}");
+                content.AppendLine("    cop.name = " + n + ".name");
+                content.AppendLine("    cop.iteration = " + n + ".iteration");
+                content.AppendLine("    cop.dateTime = " + n + ".dateTime");
+                content.AppendLine("    cop.requirements = " + n + ".requirements");
+                content.AppendLine("    cop.libraries = " + n + ".libraries");
+                content.AppendLine("    return cop");
                 content.AppendLine("end");
             }
 
             strings[1] = content.ToString();
 
             return strings;
+        }
+        private static string BuildApplicationVersionInfo(string name, int iterationNr, DateTime dateTime, List<Library> libs = null, List<string> reqs = null)
+        {
+            StringBuilder content = new StringBuilder();
+
+            content.AppendLine("Name = " + name);
+            content.AppendLine("Iteration = " + iterationNr);
+            content.AppendLine("DateTime = " + dateTime.ToString("yyyy/MM/dd HH:mm"));
+            content.AppendLine("Requirements =");
+            foreach (string r in reqs)
+            {
+                content.AppendLine("    " + r);
+            }
+            content.AppendLine("Libraries =");
+            foreach (Library l in libs)
+            {
+                content.AppendLine("    " + l.BuildDateTime.ToString("yyyy/MM/dd HH:mm") + " - " + l.Name + " v" + l.Iteration);
+            }
+
+            return content.ToString();
         }
 
         public static void CopyDirectory(DirectoryInfo source, DirectoryInfo target, bool recursive)
