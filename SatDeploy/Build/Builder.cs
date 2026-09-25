@@ -178,9 +178,9 @@ namespace SatDeploy.Build
         private static bool ChangesDetected(DirectoryInfo source, DirectoryInfo target, List<string> ignoreFiles, List<string> ignoreFolders)
         {
             List<DirectoryInfo> sourceDirs = source.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
-            List<FileInfo> sourceFiles = source.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+            List<FileInfo> sourceFiles = source.GetFiles().Where(x => x.Extension.Equals(".lua", StringComparison.OrdinalIgnoreCase) && ignoreFiles.Contains(x.Name) == false).ToList();
             List<DirectoryInfo> targetDirs = target.GetDirectories().Where(x => ignoreFolders.Contains(x.Name) == false).ToList();
-            List<FileInfo> targetFiles = target.GetFiles().Where(x => ignoreFiles.Contains(x.Name) == false).ToList();
+            List<FileInfo> targetFiles = target.GetFiles().Where(x => x.Extension.Equals(".lua", StringComparison.OrdinalIgnoreCase) && ignoreFiles.Contains(x.Name) == false).ToList();
 
             if (sourceFiles.Except(targetFiles, new FileNameComparer()).ToList().Count > 0) { 
                 return true; 

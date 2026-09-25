@@ -55,7 +55,9 @@ namespace SatDeploy.Data
                     var compDir = new DirectoryInfo(compLoc);
 
                     foreach (FileInfo file in compDir.GetFiles()) file.Delete();
-                    foreach (DirectoryInfo dir in compDir.GetDirectories()) dir.Delete(true);
+                    foreach (DirectoryInfo dir in compDir.GetDirectories())
+                        if (dir.Name != "config")
+                            dir.Delete(true);
 
                     Appl? app = Configuration.Applications.FirstOrDefault(x => x.Id == c.SourceAppId);
 
