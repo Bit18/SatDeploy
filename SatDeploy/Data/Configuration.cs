@@ -148,7 +148,7 @@ namespace SatDeploy.Data
             }
         }
         private ProtectedCollection<Appl, D_Appl_1> _applications;
-        public ReadOnlyObservableCollection<Appl> Applications { get => _applications.Items; }
+        public ReadOnlyObservableCollection<Appl> Applications { get => new ReadOnlyObservableCollection<Appl>(new ObservableCollection<Appl>(_applications.Items.OrderBy(a => a.Name))); }
 
         public void removeApplication(Appl app)
         {
@@ -277,7 +277,7 @@ namespace SatDeploy.Data
 
         private ProtectedCollection<Library, D_Library_1> _libraries;
 
-        public ReadOnlyObservableCollection<Library> Libraries { get => _libraries.Items; }
+        public ReadOnlyObservableCollection<Library> Libraries { get => new ReadOnlyObservableCollection<Library>(new ObservableCollection<Library>(_libraries.Items.OrderBy(l => l.Name))); }
 
         public void removeLibrary(Library lib)
         {
