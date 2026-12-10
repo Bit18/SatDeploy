@@ -1,5 +1,3 @@
-Disclosure: This software is provided as-is, without any express or implied warranty. In no event will the author be held liable for any damages arising from the use of this software. Use at your own risk.
-
 AI disclosure: The vast majority of code in this app was made by yours truly. AI was used to do some minor bug hunting and refactoring. It also wrote the majority of this README file (because writing documentation sucks).
 
 # SatDeploy
