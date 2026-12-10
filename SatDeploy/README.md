@@ -11,12 +11,13 @@ It is intended for local development and testing. You edit the Lua source files 
 ## Requirements
 
 - **.NET 8 Desktop Runtime** (Windows x64)
-- **Satisfactory** + the **Ficsit Networks** mod
+- **Satisfactory** + the **FicsIt-Networks** mod
 
 ## First-time setup
 
 1. Start SatDeploy.
-2. Browse and select a **Deploy path:** the folder containing the computer save folders.      - Usually: %userappdata%\Local\FactoryGame\Saved\SaveGames\Computers
+2. Browse and select a **Deploy path:** the folder containing the computer save folders. 
+     - Usually: %userappdata%\Local\FactoryGame\Saved\SaveGames\Computers
 3. Open the **Build** tab.
 4. Browse and select the two develop locations:
    - **Source path:** the folder containing your Lua applications and libraries.
@@ -79,9 +80,11 @@ For applications, the expanded panel shows its build information and build error
 
 ### Build
 
-Open the **Build** tab and select **Build**.
+<img width="2081" height="1163" alt="build" src="https://github.com/user-attachments/assets/6e645f15-4603-4a17-b712-cf1df902c170" />
 
-SatDeploy checks the source folders and prepares changed applications and libraries in the build folder. It also:
+Open the **Build** tab.
+
+When the **Build** button is clicked SatDeploy checks the source folders and prepares changed applications and libraries in the build folder. It also:
 
 - Adds required libraries to applications.
 - Increases the version iteration of rebuilt applications and libraries.
@@ -89,6 +92,7 @@ SatDeploy checks the source folders and prepares changed applications and librar
 - Reports missing or invalid library requirements.
 
 An application or library with build errors is highlighted yellow. A missing source folder is highlighted red.
+(SatDeploy cannot detect lua code errors)
 
 Fix the reported requirements or Lua source, save your files, and build again. Successfully rebuilt applications can then be deployed.
 
@@ -167,15 +171,15 @@ For a library, SatDeploy generates a similar `load.lua` with a separate version 
 
 ## Deploying to computers
 
-**!Important!** At the bottom of this readme is the desired ''
-
 ### Definition of "Computer"
 A computer in this context is any folder in the deploy directory. (A ingame harddrive or floppydisk will create a folder here).
 The folder name (a long string of random characters) is used as the computer name in SatDeploy, you can set a description in the textfield to make it easily distinguishable. 
 As a result of the way SatDeploy is constructed it is expected that only 1 harddrive or floppydisk is mounted at a time. 
-The EEPROM code supplied with this application shows only the first drive found will be mounted. Any other drives will be ignored.
+The EEPROM code supplied with this application (bottom of this file) shows only the first drive found will be mounted. Any other drives will be ignored.
 
 ### The Deploy tab
+
+<img width="2081" height="1163" alt="deploy" src="https://github.com/user-attachments/assets/5a716c5e-f9d0-4048-99f8-3335ca5e0655" />
 
 Open the **Deploy** tab.
 

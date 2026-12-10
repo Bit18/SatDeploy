@@ -99,7 +99,7 @@ namespace SatDeploy.Build
                     foreach (string s in app.Requirements)
                     {
                         Library? l = config.Libraries.FirstOrDefault(x => x.Name == s);
-                        if (l != null) libraries.AddRange(GetLibraryList(config, l, problems));
+                        if (l != null) libraries.AddRange(GetLibraryList(config, l, problems, new List<Library>()));
                         else problems.Add($"{s} library not found! Requirement of {app.Name}.");
                     }
                     libraries = libraries.DistinctBy(lib => lib.Id).ToList();
@@ -153,18 +153,26 @@ namespace SatDeploy.Build
             }
         }
 
-        private static List<Library> GetLibraryList(Configuration config, Library l, List<string> problems)
+        private static List<Library> GetLibraryList(Configuration config, Library l, List<string> problems, List<Library> dependencyPath)
         {
-            List<Library> list = new List<Library>();
-            list.Add(l);
+            int cycleStart = dependencyPath.FindIndex(x => x.Id == l.Id);
+            if (cycleStart >= 0)
+            {
+                IEnumerable<string> cycle = dependencyPath.Skip(cycleStart).Select(x => x.Name).Append(l.Name);
+                problems.Add($"Recursive library dependency detected: {string.Join(" -> ", cycle)}.");
+                return new List<Library>();
+            }
+
+            dependencyPath.Add(l);
+            List<Library> list = new List<Library> { l };
             foreach (string s in l.Requirements)
             {
                 Library? l2 = config.Libraries.FirstOrDefault(x => x.Name == s);
 
-                if (l2 != null) list.AddRange(GetLibraryList(config, l2, problems)); 
-                else problems.Add($"{s} library not found! Requirement of {l.Name}."); 
-                    
+                if (l2 != null) list.AddRange(GetLibraryList(config, l2, problems, dependencyPath));
+                else problems.Add($"{s} library not found! Requirement of {l.Name}.");
             }
+            dependencyPath.RemoveAt(dependencyPath.Count - 1);
             return list;
         }
 
