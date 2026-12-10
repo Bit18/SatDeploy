@@ -36,7 +36,7 @@
                                 <RowDefinition Height="35"/>
                                 <RowDefinition />
                             </Grid.RowDefinitions>
-                            <Button x:Name="deselectAllBtn" Margin="2" Height="15" Width="15" Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Right" Click="deselectAllBtn_Click"/>
+                            <Button x:Name="toggleAllBtn" Margin="2" Height="15" Width="15" Grid.Column="0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Right" Click="toggleAllBtn_Click"/>
                             <TextBlock Text="Computers" Grid.Column="1" FontSize="16" FontWeight="Bold" Margin="4" TextDecorations="Underline"/>
                             <TextBlock Text="Filter:" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="14" Margin="4"/>
                             <TextBox x:Name="descriptionFilterTb" Grid.Row="0" Grid.Column="3" Margin="2" VerticalContentAlignment="Center" Text="{Binding Configuration.DescriptionFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" GotFocus="descriptionFilterTb_GotFocus"/>

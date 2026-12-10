@@ -19,6 +19,9 @@ namespace SatDeploy.Build
             DirectoryInfo librariesTarget = new DirectoryInfo(config.BuildLocation + "\\Libraries");
             DirectoryInfo applicationsTarget = new DirectoryInfo(config.BuildLocation + "\\Applications");
 
+            librariesTarget.Create();
+            applicationsTarget.Create();
+
             List<string> buildFileIgnore = new List<string>() { "load.lua" };
 
             List<Library> builtLibs = new List<Library>();

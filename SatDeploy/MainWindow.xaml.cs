@@ -121,14 +121,17 @@ namespace SatDeploy
             (sender as TextBox).SelectAll();
         }
 
-        private void deselectAllBtn_Click(object sender, RoutedEventArgs e)
+        private void toggleAllBtn_Click(object sender, RoutedEventArgs e)
         {
-            List<Computer> deployList = _data.Configuration.Computers.Where(x => x.Selected == true).ToList();
-            foreach (Computer c in deployList)
+            List<Computer> selected = _data.Configuration.Computers.Where(x => x.Selected).ToList();
+            bool select = selected.Count == 0;
+            List<Computer> targets = select
+                ? _data.Configuration.ComputerView.Cast<Computer>().ToList()
+                : selected;
+            foreach (Computer c in targets)
             {
-                c.Selected = false;
+                c.Selected = select;
             }
-            //_data.Configuration.ApplyComputerFilter();
         }
     }
 }
