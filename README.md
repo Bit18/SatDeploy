@@ -209,7 +209,7 @@ SatDeploy builds the latest source first, copies each selected computer's assign
 If Satisfactory is not running, SatDeploy asks whether to deploy anyway. 
 (On my personal Satisfactory+FIN install I had savegame loading issues. FIN has/had trouble loading code when it detected a change. So I added this check so I never deploy code when Satisfactory isn't running. If you dont have this issue, feel free to deploy when Satisfactory is not running. Then when loading a savegame, make sure to load from disk. If you load from save game you will have to deploy again.)
 
-**!Important!:** Deployment replaces the content in a selected computer folder. Only the `config` folder is retained if it exists. If there are files you do not want to be deleted on every deploy put them in the config folder.
+**Important:** Deployment replaces the content in a selected computer folder. Only the `config` folder is retained if it exists. If there are files you do not want to be deleted on every deploy put them in the config folder.
 
 ## Status colors
 
